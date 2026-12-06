@@ -19,8 +19,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script type="application/ld+json">
   {
-    "@context":"https://ghosvelt.pages.dev",
-    "@type":"EUROPE MUSIC | GHOSVELT PROD.",
+    "@context":"https://schema.org",
+    "@type":"MusicGroup",
     "name":"GHOSVELT",
     "genre":["Hip-Hop","Rap","Underground"],
     "sameAs":[
@@ -54,8 +54,12 @@
         <a href="#about">Главная</a><a href="#music">Дискография</a><a href="#socials">Социальные сети</a>
       </nav>
       <div class="header-actions">
-        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="true">❄️ <span>Снег</span></button>
-        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false">💡 <span>Гирлянда</span></button>
+        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="false" aria-label="Снег: выключен" title="Снег: ВЫКЛ">
+          <span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state" aria-hidden="true">ВЫКЛ</span>
+        </button>
+        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда: ВЫКЛ">
+          <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state" aria-hidden="true">ВЫКЛ</span>
+        </button>
         <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>

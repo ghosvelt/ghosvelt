@@ -287,18 +287,21 @@ function updateSnowButton() {
   snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
 }
 function initializeSnow() {
-  const saved = getStoredBoolean("ghosvelt-snow", true);
-  if (saved && !reducedMotion) startSnow(); else stopSnow();
+  // Respect the device motion preference on first load, while keeping manual toggle available.
+  const saved = getStoredBoolean("ghosvelt-snow", !reducedMotion);
+  if (saved && snowContext) startSnow(); else stopSnow();
   updateSnowButton();
 }
-snowToggle.addEventListener("click", () => {
+snowToggle?.addEventListener("click", () => {
   if (snowEnabled) stopSnow(); else startSnow();
-  storeBoolean("ghosvelt-snow", snowEnabled); updateSnowButton();
+  storeBoolean("ghosvelt-snow", snowEnabled);
+  updateSnowButton();
 });
 window.addEventListener("resize", () => { if (snowEnabled) resizeSnowCanvas(); }, { passive: true });
 
 /* Garland */
 function createGarland() {
+  if (!garland) return;
   garland.innerHTML = "";
   for (let i = 0; i < 32; i++) {
     const bulb = document.createElement("span");
@@ -324,14 +327,15 @@ function initializeGarland() {
   createGarland();
   setGarland(getStoredBoolean("ghosvelt-vibe", false));
 }
-vibeToggle.addEventListener("click", () => {
-  const enabled = !garland.classList.contains("active");
+vibeToggle?.addEventListener("click", () => {
+  const enabled = !garland?.classList.contains("active");
   setGarland(enabled);
-  showToast(enabled ? "💡 Гирлянда ✅️" : "💡 Гирлянда ❌");
+  showToast(enabled ? "Гирлянда включена" : "Гирлянда выключена");
 });
 
 /* Mobile navigation */
 function initializeMobileMenu() {
+  if (!mobileMenuToggle || !mobileNav) return;
   mobileMenuToggle.addEventListener("click", () => {
     const open = mobileNav.classList.toggle("open");
     mobileMenuToggle.setAttribute("aria-expanded", String(open));
