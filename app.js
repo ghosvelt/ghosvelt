@@ -23,7 +23,7 @@ const snowCanvas = $("#snow-canvas"), snowToggle = $("#snow-toggle"), vibeToggle
 const socialGrid = $("#social-grid"), toastElement = $("#toast");
 const mobileMenuToggle = $("#mobile-menu-toggle"), mobileNav = $("#mobile-nav");
 
-let activeFilter = "all", currentTrack = null, isSeeking = false, toastTimer = null;
+let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false, toastTimer = null;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function showToast(message) {
@@ -37,7 +37,8 @@ function showToast(message) {
 function initializeSiteConfig() {
   $("#hero-description").textContent = SITE_CONFIG.description;
   $("#current-year").textContent = new Date().getFullYear();
-  trackCount.textContent = String(TRACKS_DATA.length).padStart(2, "0");
+  const releaseCount = TRACKS_DATA.filter(track => track.releaseType === "single").length + getAlbums().length;
+  trackCount.textContent = String(releaseCount).padStart(2, "0");
 }
 
 function createTrackCard(track) {
@@ -47,7 +48,7 @@ function createTrackCard(track) {
     <div class="track-cover-wrap">
       <img class="track-cover" src="${cover}" alt="Обложка трека ${title}" loading="lazy" decoding="async">
       <div class="cover-fallback" aria-hidden="true">G</div>
-      <span class="track-type">${track.releaseType === "album" ? "ALBUM" : "SINGLE"}</span>
+      <span class="track-type">${track.releaseType === "album" ? "TRACK" : "SINGLE"}</span>
       <button class="track-play-overlay" type="button" data-action="play" data-tag="${tag}" aria-label="Воспроизвести ${title}">▶</button>
     </div>
     <div class="track-info">
@@ -61,15 +62,70 @@ function createTrackCard(track) {
   </article>`;
 }
 
+function getAlbums() {
+  const albums = new Map();
+  TRACKS_DATA.filter(track => track.releaseType === "album").forEach(track => {
+    const title = track.albumTitle || track.meta.match(/Альбом «(.+?)»/)?.[1] || "Альбом";
+    if (!albums.has(title)) {
+      albums.set(title, {
+        title,
+        cover: track.cover,
+        meta: track.meta,
+        tracks: []
+      });
+    }
+    albums.get(title).tracks.push(track);
+  });
+  return [...albums.values()];
+}
+
+function createAlbumCard(album) {
+  const title = escapeHTML(album.title);
+  const cover = escapeHTML(album.cover);
+  const count = album.tracks.length;
+  return `<article class="album-release-card">
+    <div class="album-release-cover">
+      <img src="${cover}" alt="Обложка альбома ${title}" loading="lazy" decoding="async">
+      <span class="album-release-type">ALBUM</span>
+    </div>
+    <div class="album-release-info">
+      <p class="album-release-kicker">GHOSVELT / ${count} ТРЕКОВ</p>
+      <h3>${title}</h3>
+      <button class="album-open-btn" type="button" data-action="open-album" data-album="${title}">Открыть альбом <span aria-hidden="true">↗</span></button>
+    </div>
+  </article>`;
+}
+
 function renderTracks() {
   const query = (trackSearch?.value || "").trim().toLocaleLowerCase("ru");
-  const filtered = TRACKS_DATA.filter(track =>
-    (activeFilter === "all" || track.releaseType === activeFilter) &&
-    (track.title.toLocaleLowerCase("ru").includes(query) || track.meta.toLocaleLowerCase("ru").includes(query))
-  );
+
+  if (activeFilter === "albums") {
+    const albums = getAlbums().filter(album => album.title.toLocaleLowerCase("ru").includes(query));
+    trackGrid.innerHTML = albums.length
+      ? albums.map(createAlbumCard).join("")
+      : '<div class="empty-state">АЛЬБОМЫ ПО ЭТОМУ ЗАПРОСУ НЕ НАЙДЕНЫ</div>';
+    $$(".album-release-cover img", trackGrid).forEach(image => {
+      image.addEventListener("error", () => image.closest(".album-release-cover")?.classList.add("image-error"), { once: true });
+      if (image.complete && image.naturalWidth === 0) image.closest(".album-release-cover")?.classList.add("image-error");
+    });
+    return;
+  }
+
+  const filtered = TRACKS_DATA.filter(track => {
+    const typeMatch = activeFilter === "all" ||
+      (activeFilter === "single" && track.releaseType === "single") ||
+      (activeFilter === "album-tracks" && track.releaseType === "album" && track.meta.includes(`«${selectedAlbumTitle}»`));
+    const queryMatch = track.title.toLocaleLowerCase("ru").includes(query) || track.meta.toLocaleLowerCase("ru").includes(query);
+    return typeMatch && queryMatch;
+  });
+
+  const backHeader = activeFilter === "album-tracks"
+    ? `<div class="album-track-heading"><button class="album-back-btn" type="button" data-action="back-albums">← Все альбомы</button><span>АЛЬБОМ</span><h3>${escapeHTML(selectedAlbumTitle || "")}</h3></div>`
+    : "";
+
   trackGrid.innerHTML = filtered.length
-    ? filtered.map(createTrackCard).join("")
-    : '<div class="empty-state">ПО ЭТОМУ ЗАПРОСУ НИЧЕГО НЕ НАЙДЕНО</div>';
+    ? `${backHeader}${filtered.map(createTrackCard).join("")}`
+    : `${backHeader}<div class="empty-state">ПО ЭТОМУ ЗАПРОСУ НИЧЕГО НЕ НАЙДЕНО</div>`;
 
   $$(".track-cover", trackGrid).forEach(image => {
     const onError = () => image.closest(".track-cover-wrap")?.classList.add("image-error");
@@ -81,6 +137,7 @@ function renderTracks() {
 function initializeFilters() {
   $$(".filter-btn").forEach(button => button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
+    selectedAlbumTitle = null;
     $$(".filter-btn").forEach(item => {
       const active = item === button;
       item.classList.toggle("active", active);
@@ -187,6 +244,24 @@ function downloadTrack(track) {
 trackGrid.addEventListener("click", event => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
+  if (button.dataset.action === "open-album") {
+    selectedAlbumTitle = button.dataset.album;
+    activeFilter = "album-tracks";
+    $$(".filter-btn").forEach(item => {
+      const active = item.dataset.filter === "albums";
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    renderTracks();
+    trackGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (button.dataset.action === "back-albums") {
+    activeFilter = "albums";
+    selectedAlbumTitle = null;
+    renderTracks();
+    return;
+  }
   const track = TRACKS_DATA.find(item => item.tag === button.dataset.tag);
   if (!track) return;
   if (button.dataset.action === "play") playTrack(track);
@@ -280,9 +355,7 @@ function updateSnowButton() {
   if (!snowToggle) return;
   snowToggle.setAttribute("aria-pressed", String(snowEnabled));
   snowToggle.classList.toggle("is-on", snowEnabled);
-  snowToggle.innerHTML = snowEnabled
-    ? '<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state" aria-hidden="true">ВКЛ</span>'
-    : '<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state" aria-hidden="true">ВЫКЛ</span>';
+  snowToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state ${snowEnabled ? "state-on" : "state-off"}" aria-hidden="true">${snowEnabled ? "✅" : "❌"}</span>`;
   snowToggle.setAttribute("aria-label", `Снег: ${snowEnabled ? "включён" : "выключен"}`);
   snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
 }
@@ -316,9 +389,7 @@ function setGarland(enabled) {
   garland.classList.toggle("active", enabled);
   vibeToggle.setAttribute("aria-pressed", String(enabled));
   vibeToggle.classList.toggle("is-on", enabled);
-  vibeToggle.innerHTML = enabled
-    ? '<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state" aria-hidden="true">ВКЛ</span>'
-    : '<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state" aria-hidden="true">ВЫКЛ</span>';
+  vibeToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state ${enabled ? "state-on" : "state-off"}" aria-hidden="true">${enabled ? "✅" : "❌"}</span>`;
   vibeToggle.setAttribute("aria-label", `Гирлянда: ${enabled ? "включена" : "выключена"}`);
   vibeToggle.title = `Гирлянда: ${enabled ? "ВКЛ" : "ВЫКЛ"}`;
   storeBoolean("ghosvelt-vibe", enabled);

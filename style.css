@@ -254,3 +254,118 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}butto
   .hero-actions{flex-direction:row;align-items:center}
   .btn{padding-inline:10px;font-size:9px}
 }
+
+/* GHOSVELT catalogue polish — centered structure and clear hierarchy */
+.header-actions{position:relative;gap:10px}
+.mobile-menu-toggle{position:relative;margin-left:8px}
+.mobile-menu-toggle::before{content:"";position:absolute;left:-10px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,transparent,#777780 18%,#777780 82%,transparent)}
+.effect-toggle .toggle-state{min-width:20px;min-height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;font-size:13px;line-height:1;background:transparent}
+.effect-toggle .toggle-state.state-on{background:rgba(38,180,105,.12);filter:none}
+.effect-toggle .toggle-state.state-off{background:rgba(229,25,55,.10);filter:none}
+.effect-toggle.is-on .toggle-state{border:0;background:rgba(38,180,105,.12)}
+.effect-toggle:not(.is-on) .toggle-state{background:rgba(229,25,55,.10)}
+
+.music-section .container,.social-section .container{display:flex;flex-direction:column;align-items:center}
+.music-section .section-heading,.social-section .section-heading{width:100%;justify-content:center;text-align:center}
+.catalog-toolbar{width:min(100%,900px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.filter-group{width:min(100%,620px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:5px;border:1px solid #303038;border-radius:7px;background:rgba(255,255,255,.018)}
+.filter-btn{min-height:43px;padding:11px 14px;border:1px solid transparent;border-radius:4px;text-align:center;font-size:11px;letter-spacing:.2px}
+.filter-btn:hover{background:rgba(255,255,255,.055);border-color:#45454d;color:#fff}
+.filter-btn.active{background:var(--red);border-color:var(--red);box-shadow:0 5px 18px rgba(229,25,55,.16)}
+.search-box{width:min(100%,620px);min-height:46px}
+.track-grid{width:100%;justify-content:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),250px));gap:18px;align-items:stretch}
+.track-card{width:100%;text-align:left}
+.album-release-card{width:100%;overflow:hidden;background:rgba(17,17,21,.92);border:1px solid var(--border);border-radius:8px;transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition);text-align:left}
+.album-release-card:hover{transform:translateY(-4px);border-color:rgba(229,25,55,.55);box-shadow:0 12px 35px rgba(0,0,0,.24)}
+.album-release-cover{position:relative;aspect-ratio:1;background:#171116;overflow:hidden}
+.album-release-cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.album-release-card:hover .album-release-cover img{transform:scale(1.035)}
+.album-release-type{position:absolute;top:12px;left:12px;padding:6px 9px;background:rgba(7,7,9,.82);border:1px solid rgba(255,255,255,.15);font-size:8px;font-weight:900;letter-spacing:1.2px}
+.album-release-info{padding:17px}
+.album-release-kicker{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1.7px}
+.album-release-info h3{margin-top:8px;font-family:var(--font-heading);font-size:17px;line-height:1.4}
+.album-open-btn,.album-back-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:39px;margin-top:16px;padding:0 13px;border:1px solid #393941;border-radius:4px;background:rgba(255,255,255,.025);color:#fff;font-size:10px;font-weight:800;cursor:pointer;transition:var(--transition)}
+.album-open-btn:hover,.album-back-btn:hover{border-color:var(--red);background:rgba(229,25,55,.10)}
+.album-track-heading{grid-column:1/-1;width:100%;padding:0 0 20px;margin-bottom:3px;border-bottom:1px solid #303038;text-align:center}
+.album-track-heading .album-back-btn{margin:0 auto 15px}
+.album-track-heading>span{display:block;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:2px}
+.album-track-heading h3{margin-top:7px;font-family:var(--font-heading);font-size:clamp(20px,4vw,30px)}
+.empty-state{width:100%;grid-column:1/-1;border:1px dashed #35353d;border-radius:7px;background:rgba(255,255,255,.015)}
+.catalog-note{width:100%;line-height:1.8;text-align:center}
+.album-section{padding-top:55px}
+.album-panel{width:min(100%,1000px);margin-inline:auto;gap:clamp(28px,5vw,70px)}
+.album-info{text-align:center;display:flex;flex-direction:column;align-items:center}
+.album-info>p:not(.eyebrow){margin-inline:auto}
+.album-stats{justify-content:center}
+.social-grid{width:min(100%,900px);margin-inline:auto;justify-content:center}
+.footer-inner{justify-content:center;text-align:center;flex-wrap:wrap;padding-block:22px}
+.footer-inner p{flex:1 1 100%;order:3}
+.back-to-top{position:absolute;right:0}
+.footer-inner{position:relative}
+@media(max-width:700px){
+  .header-actions{gap:5px}
+  .mobile-menu-toggle{margin-left:7px}
+  .mobile-menu-toggle::before{left:-8px}
+  .effect-toggle{min-width:37px;width:37px;height:36px;min-height:36px;padding:0 4px;gap:2px}
+  .effect-toggle .toggle-icon{font-size:15px}
+  .effect-toggle .toggle-label{display:none}
+  .effect-toggle .toggle-state{min-width:16px;min-height:16px;font-size:11px}
+  .filter-group{width:100%;gap:5px;padding:4px}
+  .filter-btn{min-height:40px;padding:9px 5px;font-size:10px}
+  .track-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .album-release-info{padding:12px 10px}
+  .album-release-info h3{font-size:13px}
+  .album-open-btn{width:100%;min-height:36px;padding:0 7px;font-size:9px;gap:7px}
+  .album-track-heading{padding-bottom:16px}
+  .album-panel{width:100%;padding:16px;gap:23px}
+  .social-grid{width:100%}
+  .footer-inner{padding-right:42px;padding-left:42px}
+  .back-to-top{right:0}
+}
+@media(max-width:370px){
+  .track-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .filter-btn{font-size:9px;padding-inline:3px}
+}
+
+
+/* GHOSVELT — final catalogue and page-flow polish */
+.music-section{position:relative;padding-bottom:clamp(76px,9vw,112px);background:linear-gradient(180deg,rgba(255,255,255,.012),rgba(12,12,15,.55) 58%,rgba(7,7,9,.15))}
+.music-section::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(900px,calc(100% - 48px));height:1px;background:linear-gradient(90deg,transparent,rgba(150,150,160,.34),transparent)}
+.social-section{position:relative;padding-top:clamp(76px,9vw,110px);background:linear-gradient(180deg,rgba(255,255,255,.008),transparent 30%)}
+.music-section .section-heading{margin-bottom:34px}
+.track-count{gap:7px}
+.track-count span:last-child{letter-spacing:2px}
+.catalog-toolbar{margin-bottom:30px}
+.filter-group{box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.search-box{border-color:#303038;transition:border-color var(--transition),box-shadow var(--transition)}
+.search-box:focus-within{border-color:rgba(229,25,55,.7);box-shadow:0 0 0 3px rgba(229,25,55,.08)}
+.track-grid{margin-inline:auto}
+.track-card,.album-release-card{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.track-card:hover,.album-release-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.26)}
+.album-release-cover.image-error::after{content:"G";position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#45101c,transparent 70%),#111115;color:rgba(255,255,255,.85);font-family:var(--font-heading);font-size:64px;font-weight:900}
+.album-release-cover.image-error img{display:none}
+.album-release-kicker{line-height:1.6}
+.album-track-heading{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0 23px;margin-bottom:5px;border-bottom:1px solid rgba(160,160,170,.28)}
+.album-track-heading .album-back-btn{order:3;margin:10px auto 0}
+.album-track-heading>span{order:1}
+.album-track-heading h3{order:2;margin-top:0}
+.catalog-note{max-width:760px;margin:34px auto 0;padding-top:20px;border-top:1px solid rgba(160,160,170,.16);letter-spacing:1.5px}
+.social-grid{gap:14px}
+.social-card{min-height:82px}
+.footer{margin-top:0}
+.effect-toggle .toggle-state{min-width:19px;min-height:19px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;background:transparent}
+.effect-toggle .toggle-state.state-on{background:rgba(38,180,105,.12)}
+.effect-toggle .toggle-state.state-off{background:rgba(229,25,55,.10)}
+.effect-toggle.is-on .toggle-state{border:0;background:rgba(38,180,105,.12)}
+.effect-toggle:not(.is-on) .toggle-state{background:rgba(229,25,55,.10)}
+@media(max-width:700px){
+  .music-section{padding-bottom:68px}
+  .social-section{padding-top:68px}
+  .catalog-toolbar{gap:13px;margin-bottom:24px}
+  .track-grid{gap:12px}
+  .track-card{border-radius:6px}
+  .catalog-note{margin-top:26px;padding-top:17px;font-size:7px;letter-spacing:1.2px}
+  .social-grid{gap:10px}
+  .social-card{min-height:70px}
+  .album-track-heading{padding-bottom:18px}
+}
