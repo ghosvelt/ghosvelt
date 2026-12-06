@@ -724,3 +724,19 @@ main, .music-section, .social-section, .footer { background: transparent !import
 .platform-heading > p:not(.eyebrow) {
   display: none;
 }
+
+/* Music platforms: three equal, centered cards */
+.platform-grid {
+  width: min(100%, 720px);
+  margin-left: auto;
+  margin-right: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: center;
+}
+.platform-link { width: 100%; min-width: 0; }
+@media (max-width: 700px) {
+  .platform-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
