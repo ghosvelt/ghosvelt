@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GHOSVELT | Официальный сайт</title>
   <meta name="description" content="GHOSVELT это музыка, слова, звук, синглы, альбомы и тексты песен">
   <meta name="theme-color" content="#070709">
@@ -19,8 +19,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script type="application/ld+json">
   {
-    "@context":"https://schema.org",
-    "@type":"MusicGroup",
+    "@context":"https://ghosvelt.pages.dev",
+    "@type":"EUROPE MUSIC | GHOSVELT PROD.",
     "name":"GHOSVELT",
     "genre":["Hip-Hop","Rap","Underground"],
     "sameAs":[
@@ -54,12 +54,8 @@
         <a href="#about">Главная</a><a href="#music">Дискография</a><a href="#socials">Социальные сети</a>
       </nav>
       <div class="header-actions">
-        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="false" aria-label="Снег: выключен" title="Снег: ВЫКЛ">
-          <span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
-        </button>
-        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда: ВЫКЛ">
-          <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
-        </button>
+        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="true">❄️ <span>Снег</span></button>
+        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false">💡 <span>Гирлянда</span></button>
         <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -76,7 +72,12 @@
         <p class="eyebrow">Независимый музыкальный артист</p>
         <h1 class="hero-title">GHOSVELT<span class="accent">.</span></h1>
         <p class="hero-description" id="hero-description">с бескомпромиссным звуком и прямой лирикой. В эпоху пластиковой музыки этот проект держит марку живых эмоций и суровой подачи. Здесь не привыкли ходить вокруг да около и подстраиваться под тренды. Это звук, в котором чувствуется настоящий вес, и тексты, за которыми стоит реальный жизненный опыт. Без цензуры, без чужих правил, на своих условиях</p>
-        <div class="platform-divider hero-divider" aria-hidden="true"></div>
+        <div class="hero-line"></div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#music"><span>Слушать музыку</span><span aria-hidden="true">↗</span></a>
+          <a class="btn btn-outline" href="#socials">Мои площадки</a>
+        </div>
+        <div class="hero-meta"><span>Новинки</span><span class="meta-separator"></span><span>2026 г.</span></div>
       </div>
       <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">↓</span></div>
     </section>
@@ -85,33 +86,42 @@
       <div class="container">
         <div class="section-heading">
           <div><p class="eyebrow">THE DISCOGRAPHY</p><h2>МОЯ <span class="accent">МУЗЫКА</span></h2></div>
-          <div class="track-count"><span id="track-count">10</span><span id="track-count-label">RELEASES</span></div>
+          <div class="track-count"><span id="track-count">16</span><span>RELEASES</span></div>
         </div>
         <div class="catalog-toolbar">
           <div class="filter-group" role="group" aria-label="Фильтр музыки">
             <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">Всё</button>
             <button class="filter-btn" data-filter="single" type="button" aria-pressed="false">Синглы</button>
-            <button class="filter-btn" data-filter="albums" type="button" aria-pressed="false">Альбомы</button>
+            <button class="filter-btn" data-filter="album" type="button" aria-pressed="false">Семь кругов</button>
           </div>
-          <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" id="track-search" placeholder="Найти релиз или трек..." aria-label="Поиск по названию релиза или трека"></label>
+          <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" id="track-search" placeholder="Найти трек..." aria-label="Поиск по названию трека"></label>
         </div>
         <div class="track-grid" id="track-grid"><div class="loading-state">ЗАГРУЗКА ДИСКОГРАФИИ...</div></div>
+        <p class="catalog-note">ВСЕ ПРАВА НА МУЗЫКУ И ТЕКСТЫ ПРИНАДЛЕЖАТ АРТИСТУ</p>
       </div>
     </section>
 
-    
+    <section class="album-section section">
+      <div class="container album-panel">
+        <div class="album-art">
+          <img src="covers/sem-krugov.jpg" alt="Обложка альбома Семь кругов" loading="lazy">
+          <div class="album-art-overlay"><span>GHOSVELT</span><strong>7</strong><span>СЕМЬ КРУГОВ</span></div>
+        </div>
+        <div class="album-info">
+          <p class="eyebrow">FULL LENGTH RELEASE / 2026</p>
+          <h2>СЕМЬ<br><span class="accent">КРУГОВ</span></h2>
+          <p>Семь историй. Семь состояний. Один путь через собственные испытания.</p>
+          <div class="album-stats"><div><strong>07</strong><span>ТРЕКОВ</span></div><div><strong>2026</strong><span>РЕЛИЗ</span></div></div>
+          <a href="#music" class="btn btn-primary">Открыть альбом <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
     <section class="social-section section" id="socials">
       <div class="container">
-        <div class="section-heading social-heading">
-          <div><h2>СОЦИАЛЬНЫЕ <span class="accent">СЕТИ</span></h2></div>
-        </div>
+        <div class="section-heading social-section-heading"><div><p class="eyebrow">SOCIAL NETWORKS</p><h2>СОЦИАЛЬНЫЕ <span class="accent">СЕТИ</span></h2></div></div>
+        <p class="social-description">Новые релизы, музыка и всё, что происходит вокруг GHOSVELT.</p>
         <div class="social-grid" id="social-grid"></div>
-        <div class="platform-divider" aria-hidden="true"></div>
-        <div class="platform-heading">
-          <p class="eyebrow">LISTEN EVERYWHERE</p>
-          <h3>МУЗЫКАЛЬНЫЕ <span class="accent">ПЛОЩАДКИ</span></h3>
-        </div>
-        <div class="platform-grid" id="platform-grid" aria-label="Музыкальные платформы"></div>
       </div>
     </section>
   </main>
@@ -119,9 +129,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <a href="#" class="footer-logo">GHOSVELT<span>.</span></a>
-      <div class="footer-legal">
-        <p class="footer-copyright">© <span id="current-year">2026</span> GHOSVELT. ALL RIGHTS RESERVED.</p>
-      </div>
+      <p>© <span id="current-year">2026</span> GHOSVELT. ALL RIGHTS RESERVED.</p>
       <a href="#header" class="back-to-top" aria-label="Наверх">↑</a>
     </div>
   </footer>
@@ -152,6 +160,8 @@
       <div class="modal-footer"><span>© GHOSVELT</span><span>ALL RIGHTS RESERVED</span></div>
     </div>
   </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <audio id="audio-player" preload="metadata"></audio>
 </body>
 </html>
