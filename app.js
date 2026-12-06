@@ -20,19 +20,12 @@ const playerPlay = $("#player-play"), playerClose = $("#player-close");
 const playerSeek = $("#player-seek"), playerCurrent = $("#player-current"), playerDuration = $("#player-duration");
 const lyricsModal = $("#lyrics-modal"), lyricsTitle = $("#lyrics-title"), lyricsMeta = $("#lyrics-meta"), lyricsContent = $("#lyrics-content");
 const snowCanvas = $("#snow-canvas"), snowToggle = $("#snow-toggle"), vibeToggle = $("#vibe-toggle"), garland = $("#garland");
-const socialGrid = $("#social-grid"), toastElement = $("#toast");
+const socialGrid = $("#social-grid");
 const mobileMenuToggle = $("#mobile-menu-toggle"), mobileNav = $("#mobile-nav");
 
-let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false, toastTimer = null;
+let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function showToast(message) {
-  if (!toastElement) return;
-  toastElement.textContent = message;
-  toastElement.classList.add("visible");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastElement.classList.remove("visible"), 2800);
-}
 
 function initializeSiteConfig() {
   $("#hero-description").textContent = SITE_CONFIG.description;
@@ -167,10 +160,10 @@ function updatePlayerCover(track) {
 }
 
 async function playTrack(track) {
-  if (!track?.audioUrl) return showToast("Аудиофайл пока не добавлен");
+  if (!track?.audioUrl) return console.warn("[GHOSVELT]", "Аудиофайл пока не добавлен");
   if (currentTrack?.tag === track.tag) {
     if (audio.paused) {
-      try { await audio.play(); } catch { showToast("Не удалось воспроизвести аудио"); }
+      try { await audio.play(); } catch { console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио"); }
     } else audio.pause();
     return;
   }
@@ -186,14 +179,14 @@ async function playTrack(track) {
   playerDuration.textContent = "0:00";
   try { await audio.play(); }
   catch (error) {
-    if (error.name === "NotAllowedError") showToast("Нажмите кнопку воспроизведения ещё раз");
-    else showToast("Не удалось загрузить");
+    if (error.name === "NotAllowedError") console.warn("[GHOSVELT]", "Нажмите кнопку воспроизведения ещё раз");
+    else console.warn("[GHOSVELT]", "Не удалось загрузить");
   }
 }
 
 function togglePlayback() {
   if (!currentTrack) return;
-  if (audio.paused) audio.play().catch(() => showToast("Не удалось воспроизвести аудио."));
+  if (audio.paused) audio.play().catch(() => console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио."));
   else audio.pause();
 }
 function syncTrackPlayButtons() {
@@ -229,7 +222,7 @@ audio.addEventListener("ended", () => {
   if (TRACKS_DATA[index + 1]) playTrack(TRACKS_DATA[index + 1]);
   else audio.currentTime = 0;
 });
-audio.addEventListener("error", () => { if (currentTrack) showToast("Ошибка загрузки аудио. Проверьте наличие MP3-файла."); });
+audio.addEventListener("error", () => { if (currentTrack) console.warn("[GHOSVELT]", "Ошибка загрузки аудио. Проверьте наличие MP3-файла."); });
 playerPlay.addEventListener("click", togglePlayback);
 playerSeek.addEventListener("input", () => {
   isSeeking = true;
@@ -259,11 +252,11 @@ lyricsModal.addEventListener("click", event => { if (event.target === lyricsModa
 
 function downloadTrack(track) {
   const url = safeURL(track?.downloadUrl);
-  if (!url) return showToast("Ссылка на скачивание пока не добавлена.");
+  if (!url) return console.warn("[GHOSVELT]", "Ссылка на скачивание пока не добавлена.");
   const link = document.createElement("a");
   link.href = url; link.download = `${track.tag}.mp3`; link.rel = "noopener";
   document.body.appendChild(link); link.click(); link.remove();
-  showToast(`Подготовка скачивания: ${track.title}`);
+  console.warn("[GHOSVELT]", `Подготовка скачивания: ${track.title}`);
 }
 
 trackGrid.addEventListener("click", event => {
@@ -301,7 +294,6 @@ const BRAND_ICONS = {
   "youtube-music": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path class="icon-fill" d="m20 15 14 9-14 9z"/><circle cx="24" cy="24" r="22" class="icon-ring"/></svg>`,
   spotify: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="icon-fill"/><path d="M12 19c8-2.4 17-.9 24 3M14 25c7-1.8 14-.6 20 2.5M16 31c5.5-1.3 10.5-.3 15 2"/></svg>`,
   deezer: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M4 29h8v8H4zm11-6h8v14h-8zm11-7h8v21h-8zm11-8h8v29h-8z"/></svg>`,
-  deezer: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M4 29h8v7H4zm10-7h8v14h-8zm10-7h8v21h-8zm10-7h8v28h-8z"/></svg>`
 };
 
 function renderSocials() {
