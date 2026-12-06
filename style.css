@@ -709,3 +709,18 @@ main, .music-section, .social-section, .footer { background: transparent !import
   .effect-toggle { width: 44px; min-width: 44px; }
   .mobile-menu-toggle { width: 35px; min-width: 35px; flex-basis: 35px; }
 }
+
+
+/* GHOSVELT — social section heading alignment */
+.social-heading {
+  margin-top: 0;
+  margin-bottom: 22px;
+  padding-top: 0;
+}
+.social-heading h2 {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.platform-heading > p:not(.eyebrow) {
+  display: none;
+}
