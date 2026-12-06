@@ -122,8 +122,6 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}butto
 .lyrics-content{max-height:48vh;overflow-y:auto;margin-top:30px;padding-right:10px;color:var(--gray);font-family:var(--font-body);font-size:13px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
 .lyrics-content::-webkit-scrollbar{width:4px}.lyrics-content::-webkit-scrollbar-thumb{background:var(--red)}
 .modal-footer{display:flex;justify-content:space-between;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:8px;letter-spacing:1.5px}
-.toast{position:fixed;z-index:300;bottom:100px;left:50%;max-width:calc(100% - 30px);padding:12px 20px;background:#19191F;border:1px solid var(--red);border-radius:4px;color:white;font-size:11px;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,15px);transition:250ms ease}
-.toast.visible{opacity:1;transform:translate(-50%,0)}
 .garland{position:fixed;top:0;left:0;right:0;z-index:200;height:0;pointer-events:none;overflow:hidden}
 .garland.active{height:19px;overflow:visible}
 .garland::before{content:"";position:absolute;top:4px;left:-2%;width:104%;height:13px;border-top:2px solid rgba(255,255,255,.55);border-radius:50%;filter:drop-shadow(0 0 3px white)}
@@ -153,28 +151,592 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}butto
   .player-bar{padding:10px 0}.player-inner{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
   .player-cover{width:37px;height:37px}.player-progress{grid-column:1/-1;grid-row:2;gap:8px}
   .player-controls{grid-column:2;grid-row:1}.player-close{grid-column:3;grid-row:1}
-  .modal-inner{padding:28px 20px}.lyrics-content{font-size:12px}.toast{bottom:125px}
+  .modal-inner{padding:28px 20px}.lyrics-content{font-size:12px}
 }
 @media(max-width:370px){.container{width:calc(100% - 26px)}.track-grid{gap:8px}.track-info{padding:10px 8px}.track-action{font-size:7px}.hero-actions{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#snow-canvas{display:none}}
 
+/* GHOSVELT refinement: compact hero and clear effect controls */
+.hero{min-height:0;align-items:flex-start}
+.hero-content{width:100%;padding-top:clamp(42px,7vh,76px);padding-bottom:clamp(42px,7vh,76px)}
+.edition-badge{margin-bottom:clamp(22px,4vh,34px);padding:10px 15px;font-size:10px}
+.hero .eyebrow{margin-bottom:12px;font-size:clamp(10px,1.2vw,12px);letter-spacing:4px}
+.hero-title{margin-top:10px;font-size:clamp(54px,9vw,112px);line-height:1.04;letter-spacing:-.09em}
+.hero-description{max-width:760px;margin-top:18px;font-size:clamp(15px,1.55vw,18px);line-height:1.72;letter-spacing:.005em}
+.hero-line{width:88px;margin:27px 0 0}
+.hero-actions{margin-top:24px}
+.hero-meta{margin-top:28px}
+.effect-toggle{min-width:94px;min-height:42px;gap:8px;padding:8px 11px;color:var(--gray);border-color:#34343c;background:rgba(255,255,255,.025)}
+.effect-toggle .toggle-icon{font-size:17px;line-height:1}
+.effect-toggle .toggle-label{font-size:10px}
+.effect-toggle .toggle-state{min-width:29px;padding:3px 4px;border:1px solid #444;border-radius:2px;color:#8b8b94;font-size:8px;font-weight:900;letter-spacing:.5px;text-align:center}
+.effect-toggle.is-on{color:#fff;border-color:var(--red);background:rgba(229,25,55,.12);box-shadow:0 0 15px rgba(229,25,55,.12)}
+.effect-toggle.is-on .toggle-state{color:#fff;border-color:var(--red);background:var(--red)}
+.effect-toggle:not(.is-on) .toggle-state{color:#aaa}
+.garland{z-index:201}
+@media(max-width:700px){
+  .hero{min-height:0}
+  .hero-content{padding-top:36px;padding-bottom:58px}
+  .edition-badge{margin-bottom:25px;padding:9px 12px;font-size:9px;letter-spacing:1.7px}
+  .hero .eyebrow{margin-bottom:8px;font-size:9px;letter-spacing:2.5px}
+  .hero-title{margin-top:8px;font-size:clamp(43px,11.8vw,68px);line-height:1.08;letter-spacing:-.09em;overflow-wrap:normal;white-space:nowrap}
+  .hero-description{max-width:none;margin-top:15px;font-size:14px;line-height:1.72}
+  .hero-line{width:68px;margin-top:23px}
+  .hero-actions{margin-top:22px;flex-direction:row;align-items:center;gap:9px}
+  .btn{min-height:44px;padding-inline:15px;font-size:10px;gap:10px}
+  .hero-meta{margin-top:25px}
+  .hero-bottom{display:none}
+  .effect-toggle{min-width:42px;width:auto;height:38px;min-height:38px;padding:0 7px;gap:4px}
+  .effect-toggle .toggle-label{display:none}
+  .effect-toggle .toggle-state{min-width:0;padding:2px 3px;font-size:7px}
+}
+@media(max-width:370px){.hero-title{font-size:clamp(39px,11vw,46px)}.hero-actions{flex-wrap:wrap}}
 
-/* Social networks heading — same bilingual hierarchy as music platforms */
-.social-section-heading {
-  justify-content: center;
-  text-align: center;
-  margin-bottom: 45px;
+
+/* GHOSVELT — centered, balanced layout refinement */
+.header-inner{gap:clamp(12px,2vw,28px)}
+.header-actions{flex-shrink:0}
+.hero{min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(42px,7vh,76px) 0 clamp(48px,8vh,84px)}
+.hero-content{width:min(900px,calc(100% - 48px));margin-inline:auto;padding:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.edition-badge{margin:0 auto clamp(22px,3.8vh,34px)}
+.hero .eyebrow{margin:0 0 12px;text-align:center;letter-spacing:3.2px}
+.hero-title{width:100%;margin:0;font-size:clamp(48px,9vw,108px);line-height:1.04;letter-spacing:-.085em;text-align:center;overflow-wrap:normal;white-space:nowrap}
+.hero-description{width:min(100%,760px);max-width:760px;margin:20px auto 0;color:var(--gray);font-size:clamp(14px,1.55vw,17px);line-height:1.75;letter-spacing:0;text-align:center;white-space:normal;text-wrap:pretty}
+.hero-line{width:78px;height:3px;margin:25px auto 0}
+.hero-actions{justify-content:center;align-items:center;margin:25px auto 0}
+.hero-meta{justify-content:center;margin:27px auto 0}
+.hero-bottom{left:50%;right:auto;white-space:nowrap}
+.section-heading{justify-content:center;text-align:center}
+.section-heading>div:first-child{text-align:center}
+.track-count{align-items:center}
+.social-section .section-heading{justify-content:center}
+.social-description{margin:0 auto 35px;text-align:center}
+.effect-toggle{min-width:92px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 10px;border-radius:4px}
+.effect-toggle .toggle-icon{display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+.effect-toggle .toggle-label{display:inline;font-size:9px;font-weight:800;white-space:nowrap}
+.effect-toggle .toggle-state{display:inline-block;min-width:30px;padding:3px 4px;border:1px solid #444;border-radius:2px;color:#a1a1aa;font-size:8px;font-weight:900;letter-spacing:.4px;text-align:center}
+.effect-toggle.is-on{color:#fff;border-color:var(--red);background:rgba(229,25,55,.12);box-shadow:0 0 14px rgba(229,25,55,.14)}
+.effect-toggle.is-on .toggle-state{color:#fff;border-color:var(--red);background:var(--red)}
+.effect-toggle:not(.is-on) .toggle-state{color:#a1a1aa;background:rgba(255,255,255,.035)}
+#snow-canvas{z-index:90;pointer-events:none}
+.garland{z-index:101}
+@media(max-width:700px){
+  .header-inner{min-height:70px;gap:7px}
+  .logo{font-size:15px;letter-spacing:-1.2px}
+  .header-actions{gap:5px}
+  .effect-toggle{min-width:0;width:auto;height:36px;min-height:36px;padding:0 6px;gap:4px}
+  .effect-toggle .toggle-icon{font-size:15px}
+  .effect-toggle .toggle-label{display:none}
+  .effect-toggle .toggle-state{min-width:27px;padding:3px 3px;font-size:7px}
+  .hero{padding:36px 0 52px;min-height:0}
+  .hero-content{width:calc(100% - 34px);padding:0}
+  .edition-badge{margin-bottom:22px;padding:9px 12px;font-size:9px;letter-spacing:1.6px}
+  .hero .eyebrow{font-size:9px;letter-spacing:2px;margin-bottom:9px}
+  .hero-title{font-size:clamp(38px,10.8vw,64px);letter-spacing:-.09em;line-height:1.08}
+  .hero-description{width:100%;max-width:560px;margin-top:16px;font-size:14px;line-height:1.7;text-align:center}
+  .hero-line{width:65px;margin-top:21px}
+  .hero-actions{margin-top:20px;gap:9px;justify-content:center;flex-wrap:wrap}
+  .btn{min-height:43px;padding-inline:14px;font-size:10px}
+  .hero-meta{margin-top:22px;font-size:8px}
+  .hero-bottom{display:none}
+  .section-heading{align-items:center;flex-direction:column;gap:12px;margin-bottom:30px}
+  .track-count{flex-direction:row;align-items:baseline;gap:8px}
+  .social-description{margin-top:0}
 }
-.social-section-heading .eyebrow {
-  text-align: center;
+@media(max-width:370px){
+  .container{width:calc(100% - 26px)}
+  .logo{font-size:13px}
+  .header-actions{gap:4px}
+  .effect-toggle{height:34px;padding-inline:4px}
+  .hero-title{font-size:clamp(34px,10.2vw,39px)}
+  .hero-actions{flex-direction:row;align-items:center}
+  .btn{padding-inline:10px;font-size:9px}
 }
-.social-section-heading h2 {
-  margin-top: 17px;
-  font-size: clamp(27px, 5vw, 48px);
-  line-height: 1.25;
-  letter-spacing: -2px;
+
+/* GHOSVELT catalogue polish — centered structure and clear hierarchy */
+.header-actions{position:relative;gap:10px}
+.mobile-menu-toggle{position:relative;margin-left:8px}
+.effect-toggle .toggle-state{min-width:20px;min-height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;font-size:13px;line-height:1;background:transparent}
+.effect-toggle .toggle-state.state-on{background:rgba(38,180,105,.12);filter:none}
+.effect-toggle .toggle-state.state-off{background:rgba(229,25,55,.10);filter:none}
+.effect-toggle.is-on .toggle-state{border:0;background:rgba(38,180,105,.12)}
+.effect-toggle:not(.is-on) .toggle-state{background:rgba(229,25,55,.10)}
+
+.music-section .container,.social-section .container{display:flex;flex-direction:column;align-items:center}
+.music-section .section-heading,.social-section .section-heading{width:100%;justify-content:center;text-align:center}
+.catalog-toolbar{width:min(100%,900px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.filter-group{width:min(100%,620px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:5px;border:1px solid #303038;border-radius:7px;background:rgba(255,255,255,.018)}
+.filter-btn{min-height:43px;padding:11px 14px;border:1px solid transparent;border-radius:4px;text-align:center;font-size:11px;letter-spacing:.2px}
+.filter-btn:hover{background:rgba(255,255,255,.055);border-color:#45454d;color:#fff}
+.filter-btn.active{background:var(--red);border-color:var(--red);box-shadow:0 5px 18px rgba(229,25,55,.16)}
+.search-box{width:min(100%,620px);min-height:46px}
+.track-grid{width:100%;justify-content:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),250px));gap:18px;align-items:stretch}
+.track-card{width:100%;text-align:left}
+.album-release-card{width:100%;overflow:hidden;background:rgba(17,17,21,.92);border:1px solid var(--border);border-radius:8px;transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition);text-align:left}
+.album-release-card:hover{transform:translateY(-4px);border-color:rgba(229,25,55,.55);box-shadow:0 12px 35px rgba(0,0,0,.24)}
+.album-release-cover{position:relative;aspect-ratio:1;background:#171116;overflow:hidden}
+.album-release-cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.album-release-card:hover .album-release-cover img{transform:scale(1.035)}
+.album-release-type{position:absolute;top:12px;left:12px;padding:6px 9px;background:rgba(7,7,9,.82);border:1px solid rgba(255,255,255,.15);font-size:8px;font-weight:900;letter-spacing:1.2px}
+.album-release-info{padding:17px}
+.album-release-kicker{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1.7px}
+.album-release-info h3{margin-top:8px;font-family:var(--font-heading);font-size:17px;line-height:1.4}
+.album-open-btn,.album-back-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:39px;margin-top:16px;padding:0 13px;border:1px solid #393941;border-radius:4px;background:rgba(255,255,255,.025);color:#fff;font-size:10px;font-weight:800;cursor:pointer;transition:var(--transition)}
+.album-open-btn:hover,.album-back-btn:hover{border-color:var(--red);background:rgba(229,25,55,.10)}
+.album-track-heading{grid-column:1/-1;width:100%;padding:0 0 20px;margin-bottom:3px;border-bottom:1px solid #303038;text-align:center}
+.album-track-heading .album-back-btn{margin:0 auto 15px}
+.album-track-heading>span{display:block;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:2px}
+.album-track-heading h3{margin-top:7px;font-family:var(--font-heading);font-size:clamp(20px,4vw,30px)}
+.empty-state{width:100%;grid-column:1/-1;border:1px dashed #35353d;border-radius:7px;background:rgba(255,255,255,.015)}
+.catalog-note{width:100%;line-height:1.8;text-align:center}
+.album-section{padding-top:55px}
+.album-panel{width:min(100%,1000px);margin-inline:auto;gap:clamp(28px,5vw,70px)}
+.album-info{text-align:center;display:flex;flex-direction:column;align-items:center}
+.album-info>p:not(.eyebrow){margin-inline:auto}
+.album-stats{justify-content:center}
+.social-grid{width:min(100%,900px);margin-inline:auto;justify-content:center}
+.footer-inner{justify-content:center;text-align:center;flex-wrap:wrap;padding-block:22px}
+.footer-inner p{flex:1 1 100%;order:3}
+.back-to-top{position:absolute;right:0}
+.footer-inner{position:relative}
+@media(max-width:700px){
+  .header-actions{gap:5px}
+  .mobile-menu-toggle{margin-left:7px}
+  .effect-toggle{min-width:37px;width:37px;height:36px;min-height:36px;padding:0 4px;gap:2px}
+  .effect-toggle .toggle-icon{font-size:15px}
+  .effect-toggle .toggle-label{display:none}
+  .effect-toggle .toggle-state{min-width:16px;min-height:16px;font-size:11px}
+  .filter-group{width:100%;gap:5px;padding:4px}
+  .filter-btn{min-height:40px;padding:9px 5px;font-size:10px}
+  .track-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .album-release-info{padding:12px 10px}
+  .album-release-info h3{font-size:13px}
+  .album-open-btn{width:100%;min-height:36px;padding:0 7px;font-size:9px;gap:7px}
+  .album-track-heading{padding-bottom:16px}
+  .album-panel{width:100%;padding:16px;gap:23px}
+  .social-grid{width:100%}
+  .footer-inner{padding-right:42px;padding-left:42px}
+  .back-to-top{right:0}
 }
+@media(max-width:370px){
+  .track-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .filter-btn{font-size:9px;padding-inline:3px}
+}
+
+
+/* GHOSVELT — final catalogue and page-flow polish */
+.music-section{position:relative;padding-bottom:clamp(76px,9vw,112px);background:linear-gradient(180deg,rgba(255,255,255,.012),rgba(12,12,15,.55) 58%,rgba(7,7,9,.15))}
+.music-section::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(900px,calc(100% - 48px));height:1px;background:linear-gradient(90deg,transparent,rgba(150,150,160,.34),transparent)}
+.social-section{position:relative;padding-top:clamp(76px,9vw,110px);background:linear-gradient(180deg,rgba(255,255,255,.008),transparent 30%)}
+.music-section .section-heading{margin-bottom:34px}
+.track-count{gap:7px}
+.track-count span:last-child{letter-spacing:2px}
+.catalog-toolbar{margin-bottom:30px}
+.filter-group{box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.search-box{border-color:#303038;transition:border-color var(--transition),box-shadow var(--transition)}
+.search-box:focus-within{border-color:rgba(229,25,55,.7);box-shadow:0 0 0 3px rgba(229,25,55,.08)}
+.track-grid{margin-inline:auto}
+.track-card,.album-release-card{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.track-card:hover,.album-release-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.26)}
+.album-release-cover.image-error::after{content:"G";position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#45101c,transparent 70%),#111115;color:rgba(255,255,255,.85);font-family:var(--font-heading);font-size:64px;font-weight:900}
+.album-release-cover.image-error img{display:none}
+.album-release-kicker{line-height:1.6}
+.album-track-heading{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0 23px;margin-bottom:5px;border-bottom:1px solid rgba(160,160,170,.28)}
+.album-track-heading .album-back-btn{order:3;margin:10px auto 0}
+.album-track-heading>span{order:1}
+.album-track-heading h3{order:2;margin-top:0}
+.catalog-note{max-width:760px;margin:34px auto 0;padding-top:20px;border-top:1px solid rgba(160,160,170,.16);letter-spacing:1.5px}
+.social-grid{gap:14px}
+.social-card{min-height:82px}
+.footer{margin-top:0}
+.effect-toggle .toggle-state{min-width:19px;min-height:19px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;background:transparent}
+.effect-toggle .toggle-state.state-on{background:rgba(38,180,105,.12)}
+.effect-toggle .toggle-state.state-off{background:rgba(229,25,55,.10)}
+.effect-toggle.is-on .toggle-state{border:0;background:rgba(38,180,105,.12)}
+.effect-toggle:not(.is-on) .toggle-state{background:rgba(229,25,55,.10)}
+@media(max-width:700px){
+  .music-section{padding-bottom:68px}
+  .social-section{padding-top:68px}
+  .catalog-toolbar{gap:13px;margin-bottom:24px}
+  .track-grid{gap:12px}
+  .track-card{border-radius:6px}
+  .catalog-note{margin-top:26px;padding-top:17px;font-size:7px;letter-spacing:1.2px}
+  .social-grid{gap:10px}
+  .social-card{min-height:70px}
+  .album-track-heading{padding-bottom:18px}
+}
+
+/* GHOSVELT — social links, platform icons and responsive finishing */
+:root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { min-width: 320px; min-height: 100%; overflow-x: clip; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; overflow-x: clip; overflow-y: auto; overscroll-behavior-y: auto; background-color: var(--bg); }
+main, .music-section, .social-section, .footer { background: transparent !important; }
+.music-section { padding-top: clamp(72px, 8vw, 104px); }
+.social-section { padding-top: clamp(68px, 8vw, 100px); padding-bottom: clamp(64px, 8vw, 96px); }
+.music-section::after { width: 100%; max-width: none; background: linear-gradient(90deg, transparent, rgba(160,160,170,.28) 12%, rgba(160,160,170,.28) 88%, transparent); }
+.section-heading { width: 100%; justify-content: center; text-align: center; }
+.section-heading > div { display: flex; flex-direction: column; align-items: center; }
+.track-count { align-items: center; justify-content: center; text-align: center; }
+.track-count span:first-child { font-size: clamp(34px, 5vw, 48px); line-height: 1; }
+.track-count span:last-child { font-size: 9px; }
+.catalog-toolbar { width: min(100%, 900px); margin-inline: auto; }
+.track-grid { width: 100%; }
+
+/* Compact, well-fitted effect buttons */
+.header-actions { flex-shrink: 0; }
+.effect-toggle { box-sizing: border-box; min-width: 108px; min-height: 44px; padding: 8px 10px; gap: 7px; }
+.effect-toggle .toggle-icon { flex: 0 0 auto; font-size: 17px; }
+.effect-toggle .toggle-label { flex: 1 1 auto; white-space: nowrap; }
+.effect-toggle .toggle-state { flex: 0 0 20px; width: 20px; min-width: 20px; height: 20px; min-height: 20px; }
+.mobile-menu-toggle { flex: 0 0 auto; }
+
+/* Personal profiles */
+.social-heading { margin-bottom: 12px; }
+.social-description { max-width: none; margin: 0 auto 25px; text-align: center; }
+.social-grid { width: min(100%, 620px); margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.social-card { min-width: 0; min-height: 82px; padding: 15px 18px; display: flex; align-items: center; justify-content: flex-start; gap: 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 7px; background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); }
+.social-card-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.social-card-copy strong { color: #fff; font-size: 12px; font-weight: 800; }
+.social-card-copy small { color: var(--muted); font-size: 10px; letter-spacing: .5px; }
+.social-arrow { color: var(--red); font-size: 18px; }
+.brand-icon, .platform-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; color: #fff; }
+.brand-icon { width: 43px; height: 43px; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: rgba(255,255,255,.045); }
+.brand-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.brand-icon svg .icon-fill { fill: currentColor; stroke: none; }
+.brand-icon svg .icon-ring { fill: none; stroke: currentColor; stroke-width: 2; }
+.brand-telegram { color: #72b8e9; }
+.brand-instagram { color: #f5a1b7; }
+
+/* Full-width divider and streaming services */
+.platform-divider { width: 100vw; height: 1px; margin: clamp(34px, 5vw, 54px) calc(50% - 50vw) clamp(30px, 4vw, 42px); background: linear-gradient(90deg, transparent, rgba(170,170,180,.42) 12%, rgba(170,170,180,.42) 88%, transparent); }
+.platform-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.platform-heading .eyebrow { margin-bottom: 10px; }
+.platform-heading h3 { font-family: var(--font-heading); font-size: clamp(17px, 2.7vw, 25px); line-height: 1.4; letter-spacing: -.04em; }
+.platform-heading > p:last-child { margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.platform-grid { width: min(100%, 900px); margin: 26px auto 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.platform-link { min-width: 0; min-height: 104px; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255,255,255,.11); border-radius: 7px; background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); transition: transform var(--transition), border-color var(--transition), background var(--transition); }
+.platform-link:hover { transform: translateY(-3px); border-color: rgba(229,25,55,.65); background: rgba(229,25,55,.07); }
+.platform-icon { width: 37px; height: 37px; }
+.platform-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.platform-icon svg .icon-fill { fill: currentColor; stroke: none; }
+.platform-icon svg .icon-ring { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.brand-apple { color: #f0f0f2; }
+.brand-youtube-music { color: #ff5264; }
+.brand-spotify { color: #35cf78; }
+.brand-amazon-music { color: #65b8ed; }
+.brand-shazam { color: #65a7ff; }
+.platform-link > span:nth-child(2) { color: #d7d7dc; font-size: 10px; font-weight: 700; text-align: center; line-height: 1.35; }
+.platform-link > i { color: var(--muted); font-size: 11px; font-style: normal; }
+
 @media (max-width: 700px) {
-  .social-section-heading { margin-bottom: 30px; }
-  .social-section-heading h2 { font-size: 27px; }
+  .header-actions { gap: 6px; }
+  .effect-toggle { width: 48px; min-width: 48px; height: 42px; min-height: 42px; padding: 0 5px; gap: 3px; }
+  .effect-toggle .toggle-label { display: none; }
+  .effect-toggle .toggle-icon { font-size: 16px; }
+  .effect-toggle .toggle-state { width: 17px; min-width: 17px; height: 17px; min-height: 17px; flex-basis: 17px; font-size: 11px; }
+  .mobile-menu-toggle { margin-left: 1px; }
+  .section-heading { align-items: center; }
+  .track-count { margin: 16px auto 0; }
+  .social-grid { width: min(100%, 480px); gap: 10px; }
+  .social-card { min-height: 72px; padding: 11px 10px; gap: 9px; }
+  .brand-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .brand-icon svg { width: 22px; height: 22px; }
+  .social-card-copy strong { font-size: 11px; }
+  .social-card-copy small { font-size: 9px; }
+  .platform-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .platform-link { min-height: 91px; padding: 10px 5px; gap: 6px; }
+  .platform-icon { width: 31px; height: 31px; }
+  .platform-icon svg { width: 30px; height: 30px; }
+  .platform-link > span:nth-child(2) { font-size: 9px; }
+  .platform-divider { margin-top: 30px; margin-bottom: 28px; }
+  .social-section { padding-top: 58px; }
+}
+@media (max-width: 370px) {
+  .effect-toggle { width: 43px; min-width: 43px; }
+  .header-inner { gap: 8px; }
+  .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.social-card .brand-icon { color: #fff; }
+.social-card .brand-instagram { color: #f5a1b7; }
+.social-card .brand-telegram { color: #72b8e9; }
+
+/* GHOSVELT — focused final polish */
+/* Full-width hero divider matches the section dividers below. */
+.hero-line {
+  display: block;
+  width: 100vw;
+  max-width: 100vw;
+  height: 1px;
+  margin: clamp(26px, 4vw, 42px) calc(50% - 50vw) 0;
+  background: linear-gradient(90deg, transparent, rgba(170,170,180,.42) 12%, rgba(170,170,180,.42) 88%, transparent);
+}
+.hero-content { padding-bottom: clamp(28px, 4vw, 44px); }
+.hero { padding-bottom: 0; }
+/* Compact section rhythm; preserve the existing dark visual language. */
+.music-section { padding-top: clamp(42px, 5vw, 64px) !important; padding-bottom: clamp(46px, 6vw, 72px) !important; }
+.social-section { padding-top: clamp(42px, 5vw, 64px) !important; padding-bottom: clamp(42px, 5vw, 64px) !important; }
+.music-section .section-heading { margin-bottom: 26px; }
+.social-description { margin-bottom: 22px; }
+.platform-divider { margin-top: clamp(26px, 4vw, 38px); margin-bottom: clamp(24px, 3vw, 32px); }
+/* Effect controls: no clipping, no overlap with menu or header decoration. */
+.header-actions { gap: clamp(7px, 1.2vw, 12px); }
+.effect-toggle {
+  min-width: 96px;
+  min-height: 42px;
+  padding: 6px 9px;
+  gap: 7px;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+.effect-toggle .toggle-icon { flex: 0 0 auto; width: 21px; text-align: center; font-size: 17px; }
+.effect-toggle .toggle-label { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+.effect-toggle .toggle-state { flex: 0 0 20px; width: 20px; min-width: 20px; height: 20px; min-height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
+/* The play/pause state is reflected on the actual cover overlay. */
+.track-play-overlay { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.track-play-overlay.is-playing { background: var(--red); color: #fff; box-shadow: 0 0 0 4px rgba(229,25,55,.18), 0 0 22px rgba(229,25,55,.35); }
+/* Rights notice belongs in the footer, not between the catalogue and socials. */
+.footer-inner { row-gap: 8px; }
+.footer-copyright { margin: 0; }
+.footer-rights { flex: 1 1 100%; order: 4; margin: 0; padding-top: 10px; border-top: 1px solid rgba(160,160,170,.16); color: var(--muted); font-size: 8px; line-height: 1.6; letter-spacing: 1.25px; text-align: center; }
+@media (max-width: 700px) {
+  .hero-content { padding-bottom: 28px; }
+  .hero-line { margin-top: 25px; }
+  .effect-toggle { width: 48px; min-width: 48px; height: 42px; min-height: 42px; padding: 0 5px; gap: 3px; }
+  .effect-toggle .toggle-label { display: none; }
+  .effect-toggle .toggle-icon { width: 19px; font-size: 16px; }
+  .effect-toggle .toggle-state { flex-basis: 18px; width: 18px; min-width: 18px; height: 18px; min-height: 18px; font-size: 11px; }
+  .music-section { padding-top: 42px !important; padding-bottom: 48px !important; }
+  .social-section { padding-top: 42px !important; padding-bottom: 42px !important; }
+  .footer-rights { font-size: 7px; letter-spacing: .9px; }
+}
+
+/* GHOSVELT — focused refinement pass */
+.hero {
+  min-height: 0;
+  align-items: center;
+}
+.hero-content {
+  width: min(var(--container), calc(100% - 48px));
+  padding-top: clamp(54px, 7vh, 82px);
+  padding-bottom: clamp(38px, 5vh, 58px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-description {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.hero-divider {
+  flex: 0 0 auto;
+  margin: clamp(25px, 3.5vw, 38px) calc(50% - 50vw) 0;
+}
+.hero-bottom { display: none; }
+
+/* Consistent, tighter rhythm between the main sections */
+.music-section { padding-top: clamp(48px, 6vw, 68px); padding-bottom: clamp(48px, 6vw, 68px); }
+.social-section { padding-top: clamp(46px, 5.5vw, 64px); padding-bottom: clamp(44px, 5.5vw, 64px); }
+.music-section .section-heading { margin-bottom: 28px; }
+.catalog-toolbar { margin-bottom: 24px; }
+.social-description { margin-bottom: 20px; }
+.platform-divider { margin-top: clamp(28px, 4vw, 42px); margin-bottom: clamp(24px, 3.5vw, 34px); }
+.platform-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.brand-deezer { color: #b49bff; }
+
+/* Track artwork playback state mirrors the real audio state */
+.track-play-overlay { z-index: 2; font-family: var(--font-body); font-size: 15px; font-weight: 900; line-height: 1; }
+.track-play-overlay.is-playing { background: #fff; color: var(--red); box-shadow: 0 0 0 4px rgba(229,25,55,.24), 0 0 24px var(--red-glow); }
+.track-play-overlay[aria-pressed="true"] { transform: scale(1.04); }
+
+/* Legal line belongs in the footer, not between catalogue and socials */
+.footer-inner { gap: 16px; }
+.footer-legal { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+.footer-legal p { flex: 0 0 auto; order: 0; color: var(--muted); font-size: 8px; letter-spacing: 1.5px; }
+.footer-legal small { color: var(--muted); font-size: 7px; font-weight: 700; letter-spacing: 1.2px; line-height: 1.6; }
+.footer-inner > p { display: none; }
+
+@media (max-width: 700px) {
+  .hero-content { width: calc(100% - 34px); padding-top: 48px; padding-bottom: 42px; }
+  .hero-title { margin-top: 16px; }
+  .hero-description { font-size: clamp(14px, 3.8vw, 16px); line-height: 1.75; }
+  .hero-divider { margin-top: 25px; }
+  .music-section { padding-top: 48px; padding-bottom: 48px; }
+  .social-section { padding-top: 46px; padding-bottom: 48px; }
+  .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .footer-inner { min-height: 100px; padding: 20px 42px; }
+  .footer-legal { flex-basis: 100%; }
+}
+@media (min-width: 701px) {
+  .hero-content { padding-inline: 0; }
+}
+
+/* Footer legal line sits neatly with the primary copyright. */
+.footer-legal { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; text-align: center; }
+.footer-legal .footer-copyright { margin: 0; }
+.footer-legal .footer-rights { display: block; flex: none; order: initial; margin: 0; padding: 8px 0 0; border-top: 1px solid rgba(160,160,170,.16); color: var(--muted); font-size: 8px; line-height: 1.6; letter-spacing: 1.15px; text-align: center; }
+.brand-deezer { color: #b6a0ff; }
+@media (max-width: 700px) {
+  .footer-legal { flex: 1 1 100%; order: 3; }
+  .footer-legal .footer-rights { font-size: 7px; letter-spacing: .8px; }
+}
+
+
+/* GHOSVELT — final precision fixes: no effect toasts, no header divider, compact rhythm */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.mobile-menu-toggle {
+  position: relative;
+  margin-left: 0;
+  flex: 0 0 40px;
+}
+.mobile-menu-toggle::before,
+.mobile-menu-toggle::after {
+  content: none !important;
+  display: none !important;
+}
+.effect-toggle {
+  box-sizing: border-box;
+  min-width: 100px;
+  min-height: 44px;
+  padding: 7px 10px;
+  gap: 7px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.effect-toggle .toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  flex: 0 0 21px;
+  font-size: 17px;
+  line-height: 1;
+}
+.effect-toggle .toggle-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: 0 0 20px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  border: 0;
+  border-radius: 50%;
+}
+.effect-toggle .toggle-label { white-space: nowrap; }
+
+.hero-content {
+  padding-top: clamp(38px, 5vh, 58px);
+  padding-bottom: clamp(24px, 3.5vh, 38px);
+}
+.hero-divider {
+  margin-top: clamp(18px, 2.5vw, 26px);
+  margin-bottom: 0;
+}
+.music-section {
+  padding-top: clamp(30px, 3.8vw, 46px) !important;
+  padding-bottom: clamp(34px, 4vw, 48px) !important;
+}
+.social-section {
+  padding-top: clamp(30px, 3.8vw, 46px) !important;
+  padding-bottom: clamp(30px, 3.8vw, 46px) !important;
+}
+.music-section .section-heading { margin-bottom: 22px; }
+.catalog-toolbar { margin-bottom: 20px; }
+.catalog-note { display: none; }
+.social-description { margin-bottom: 16px; }
+.platform-divider {
+  margin-top: clamp(20px, 2.8vw, 28px);
+  margin-bottom: clamp(18px, 2.4vw, 24px);
+}
+.platform-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 700px) {
+  .header-inner { min-height: 66px; gap: 6px; }
+  .header-actions { gap: 6px; }
+  .effect-toggle {
+    width: 46px;
+    min-width: 46px;
+    height: 39px;
+    min-height: 39px;
+    padding: 0 4px;
+    gap: 2px;
+  }
+  .effect-toggle .toggle-label { display: none; }
+  .effect-toggle .toggle-icon {
+    width: 18px;
+    flex-basis: 18px;
+    font-size: 15px;
+  }
+  .effect-toggle .toggle-state {
+    width: 17px;
+    min-width: 17px;
+    height: 17px;
+    min-height: 17px;
+    flex-basis: 17px;
+    font-size: 10px;
+  }
+  .mobile-menu-toggle {
+    width: 37px;
+    min-width: 37px;
+    height: 39px;
+    flex-basis: 37px;
+    margin-left: 0;
+  }
+  .hero-content {
+    width: calc(100% - 34px);
+    padding-top: 38px;
+    padding-bottom: 28px;
+  }
+  .hero-divider { margin-top: 19px; }
+  .music-section { padding-top: 30px !important; padding-bottom: 34px !important; }
+  .social-section { padding-top: 30px !important; padding-bottom: 30px !important; }
+  .music-section .section-heading { margin-bottom: 20px; }
+  .platform-divider { margin-top: 20px; margin-bottom: 18px; }
+}
+@media (max-width: 370px) {
+  .header-inner { gap: 4px; }
+  .header-actions { gap: 5px; }
+  .effect-toggle { width: 44px; min-width: 44px; }
+  .mobile-menu-toggle { width: 35px; min-width: 35px; flex-basis: 35px; }
+}
+
+
+/* GHOSVELT — social section heading alignment */
+.social-heading {
+  margin-top: 0;
+  margin-bottom: 22px;
+  padding-top: 0;
+}
+.social-heading h2 {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.platform-heading > p:not(.eyebrow) {
+  display: none;
+}
+
+/* Music platforms: three equal, centered cards */
+.platform-grid {
+  width: min(100%, 720px);
+  margin-left: auto;
+  margin-right: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: center;
+}
+.platform-link { width: 100%; min-width: 0; }
+@media (max-width: 700px) {
+  .platform-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
 }

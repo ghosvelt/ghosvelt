@@ -20,24 +20,20 @@ const playerPlay = $("#player-play"), playerClose = $("#player-close");
 const playerSeek = $("#player-seek"), playerCurrent = $("#player-current"), playerDuration = $("#player-duration");
 const lyricsModal = $("#lyrics-modal"), lyricsTitle = $("#lyrics-title"), lyricsMeta = $("#lyrics-meta"), lyricsContent = $("#lyrics-content");
 const snowCanvas = $("#snow-canvas"), snowToggle = $("#snow-toggle"), vibeToggle = $("#vibe-toggle"), garland = $("#garland");
-const socialGrid = $("#social-grid"), toastElement = $("#toast");
+const socialGrid = $("#social-grid");
 const mobileMenuToggle = $("#mobile-menu-toggle"), mobileNav = $("#mobile-nav");
 
-let activeFilter = "all", currentTrack = null, isSeeking = false, toastTimer = null;
+let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function showToast(message) {
-  if (!toastElement) return;
-  toastElement.textContent = message;
-  toastElement.classList.add("visible");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastElement.classList.remove("visible"), 2800);
-}
 
 function initializeSiteConfig() {
   $("#hero-description").textContent = SITE_CONFIG.description;
   $("#current-year").textContent = new Date().getFullYear();
-  trackCount.textContent = String(TRACKS_DATA.length).padStart(2, "0");
+  const songCount = TRACKS_DATA.length;
+  trackCount.textContent = String(songCount).padStart(2, "0");
+  const countLabel = $("#track-count-label");
+  if (countLabel) countLabel.textContent = "ТРЕКОВ";
 }
 
 function createTrackCard(track) {
@@ -47,7 +43,7 @@ function createTrackCard(track) {
     <div class="track-cover-wrap">
       <img class="track-cover" src="${cover}" alt="Обложка трека ${title}" loading="lazy" decoding="async">
       <div class="cover-fallback" aria-hidden="true">G</div>
-      <span class="track-type">${track.releaseType === "album" ? "ALBUM" : "SINGLE"}</span>
+      <span class="track-type">${track.releaseType === "album" ? "TRACK" : "SINGLE"}</span>
       <button class="track-play-overlay" type="button" data-action="play" data-tag="${tag}" aria-label="Воспроизвести ${title}">▶</button>
     </div>
     <div class="track-info">
@@ -61,26 +57,83 @@ function createTrackCard(track) {
   </article>`;
 }
 
+function getAlbums() {
+  const albums = new Map();
+  TRACKS_DATA.filter(track => track.releaseType === "album").forEach(track => {
+    const title = track.albumTitle || track.meta.match(/Альбом «(.+?)»/)?.[1] || "Альбом";
+    if (!albums.has(title)) {
+      albums.set(title, {
+        title,
+        cover: track.cover,
+        meta: track.meta,
+        tracks: []
+      });
+    }
+    albums.get(title).tracks.push(track);
+  });
+  return [...albums.values()];
+}
+
+function createAlbumCard(album) {
+  const title = escapeHTML(album.title);
+  const cover = escapeHTML(album.cover);
+  const count = album.tracks.length;
+  return `<article class="album-release-card">
+    <div class="album-release-cover">
+      <img src="${cover}" alt="Обложка альбома ${title}" loading="lazy" decoding="async">
+      <span class="album-release-type">ALBUM</span>
+    </div>
+    <div class="album-release-info">
+      <p class="album-release-kicker">GHOSVELT / ${count} ТРЕКОВ</p>
+      <h3>${title}</h3>
+      <button class="album-open-btn" type="button" data-action="open-album" data-album="${title}">Открыть альбом <span aria-hidden="true">↗</span></button>
+    </div>
+  </article>`;
+}
+
 function renderTracks() {
   const query = (trackSearch?.value || "").trim().toLocaleLowerCase("ru");
-  const filtered = TRACKS_DATA.filter(track =>
-    (activeFilter === "all" || track.releaseType === activeFilter) &&
-    (track.title.toLocaleLowerCase("ru").includes(query) || track.meta.toLocaleLowerCase("ru").includes(query))
-  );
+
+  if (activeFilter === "albums") {
+    const albums = getAlbums().filter(album => album.title.toLocaleLowerCase("ru").includes(query));
+    trackGrid.innerHTML = albums.length
+      ? albums.map(createAlbumCard).join("")
+      : '<div class="empty-state">АЛЬБОМЫ ПО ЭТОМУ ЗАПРОСУ НЕ НАЙДЕНЫ</div>';
+    $$(".album-release-cover img", trackGrid).forEach(image => {
+      image.addEventListener("error", () => image.closest(".album-release-cover")?.classList.add("image-error"), { once: true });
+      if (image.complete && image.naturalWidth === 0) image.closest(".album-release-cover")?.classList.add("image-error");
+    });
+    return;
+  }
+
+  const filtered = TRACKS_DATA.filter(track => {
+    const typeMatch = activeFilter === "all" ||
+      (activeFilter === "single" && track.releaseType === "single") ||
+      (activeFilter === "album-tracks" && track.releaseType === "album" && track.meta.includes(`«${selectedAlbumTitle}»`));
+    const queryMatch = track.title.toLocaleLowerCase("ru").includes(query) || track.meta.toLocaleLowerCase("ru").includes(query);
+    return typeMatch && queryMatch;
+  });
+
+  const backHeader = activeFilter === "album-tracks"
+    ? `<div class="album-track-heading"><button class="album-back-btn" type="button" data-action="back-albums">← Все альбомы</button><span>АЛЬБОМ</span><h3>${escapeHTML(selectedAlbumTitle || "")}</h3></div>`
+    : "";
+
   trackGrid.innerHTML = filtered.length
-    ? filtered.map(createTrackCard).join("")
-    : '<div class="empty-state">ПО ЭТОМУ ЗАПРОСУ НИЧЕГО НЕ НАЙДЕНО</div>';
+    ? `${backHeader}${filtered.map(createTrackCard).join("")}`
+    : `${backHeader}<div class="empty-state">ПО ЭТОМУ ЗАПРОСУ НИЧЕГО НЕ НАЙДЕНО</div>`;
 
   $$(".track-cover", trackGrid).forEach(image => {
     const onError = () => image.closest(".track-cover-wrap")?.classList.add("image-error");
     image.addEventListener("error", onError, { once: true });
     if (image.complete && image.naturalWidth === 0) onError();
   });
+  syncTrackPlayButtons();
 }
 
 function initializeFilters() {
   $$(".filter-btn").forEach(button => button.addEventListener("click", () => {
     activeFilter = button.dataset.filter;
+    selectedAlbumTitle = null;
     $$(".filter-btn").forEach(item => {
       const active = item === button;
       item.classList.toggle("active", active);
@@ -107,10 +160,10 @@ function updatePlayerCover(track) {
 }
 
 async function playTrack(track) {
-  if (!track?.audioUrl) return showToast("Аудиофайл пока не добавлен");
+  if (!track?.audioUrl) return console.warn("[GHOSVELT]", "Аудиофайл пока не добавлен");
   if (currentTrack?.tag === track.tag) {
     if (audio.paused) {
-      try { await audio.play(); } catch { showToast("Не удалось воспроизвести аудио"); }
+      try { await audio.play(); } catch { console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио"); }
     } else audio.pause();
     return;
   }
@@ -126,29 +179,50 @@ async function playTrack(track) {
   playerDuration.textContent = "0:00";
   try { await audio.play(); }
   catch (error) {
-    if (error.name === "NotAllowedError") showToast("Нажмите кнопку воспроизведения ещё раз");
-    else showToast("Не удалось загрузить");
+    if (error.name === "NotAllowedError") console.warn("[GHOSVELT]", "Нажмите кнопку воспроизведения ещё раз");
+    else console.warn("[GHOSVELT]", "Не удалось загрузить");
   }
 }
 
 function togglePlayback() {
   if (!currentTrack) return;
-  if (audio.paused) audio.play().catch(() => showToast("Не удалось воспроизвести аудио."));
+  if (audio.paused) audio.play().catch(() => console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио."));
   else audio.pause();
 }
-audio.addEventListener("play", () => { playerPlay.textContent = "Ⅱ"; playerPlay.setAttribute("aria-label","Приостановить воспроизведение"); });
-audio.addEventListener("pause", () => { playerPlay.textContent = "▶"; playerPlay.setAttribute("aria-label","Воспроизвести"); });
+function syncTrackPlayButtons() {
+  if (!trackGrid) return;
+  const isPlaying = Boolean(currentTrack && !audio.paused && !audio.ended);
+  $$('.track-play-overlay', trackGrid).forEach(button => {
+    const active = isPlaying && button.dataset.tag === currentTrack.tag;
+    button.textContent = active ? "Ⅱ" : "▶";
+    button.setAttribute("aria-label", active ? `Приостановить ${currentTrack.title}` : `Воспроизвести ${TRACKS_DATA.find(track => track.tag === button.dataset.tag)?.title || "трек"}`);
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("is-playing", active);
+  });
+}
+
+audio.addEventListener("play", () => {
+  playerPlay.textContent = "Ⅱ";
+  playerPlay.setAttribute("aria-label", "Приостановить воспроизведение");
+  syncTrackPlayButtons();
+});
+audio.addEventListener("pause", () => {
+  playerPlay.textContent = "▶";
+  playerPlay.setAttribute("aria-label", "Воспроизвести");
+  syncTrackPlayButtons();
+});
 audio.addEventListener("loadedmetadata", () => { playerDuration.textContent = formatTime(audio.duration); });
 audio.addEventListener("timeupdate", () => {
   if (!isSeeking) playerSeek.value = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
   playerCurrent.textContent = formatTime(audio.currentTime);
 });
 audio.addEventListener("ended", () => {
+  syncTrackPlayButtons();
   const index = TRACKS_DATA.findIndex(track => track.tag === currentTrack?.tag);
   if (TRACKS_DATA[index + 1]) playTrack(TRACKS_DATA[index + 1]);
   else audio.currentTime = 0;
 });
-audio.addEventListener("error", () => { if (currentTrack) showToast("Ошибка загрузки аудио. Проверьте наличие MP3-файла."); });
+audio.addEventListener("error", () => { if (currentTrack) console.warn("[GHOSVELT]", "Ошибка загрузки аудио. Проверьте наличие MP3-файла."); });
 playerPlay.addEventListener("click", togglePlayback);
 playerSeek.addEventListener("input", () => {
   isSeeking = true;
@@ -161,6 +235,7 @@ playerSeek.addEventListener("change", () => {
 playerSeek.addEventListener("blur", () => { isSeeking = false; });
 playerClose.addEventListener("click", () => {
   audio.pause(); audio.removeAttribute("src"); audio.load(); currentTrack = null; playerBar.hidden = true;
+  syncTrackPlayButtons();
 });
 
 function openLyrics(track) {
@@ -177,16 +252,34 @@ lyricsModal.addEventListener("click", event => { if (event.target === lyricsModa
 
 function downloadTrack(track) {
   const url = safeURL(track?.downloadUrl);
-  if (!url) return showToast("Ссылка на скачивание пока не добавлена.");
+  if (!url) return console.warn("[GHOSVELT]", "Ссылка на скачивание пока не добавлена.");
   const link = document.createElement("a");
   link.href = url; link.download = `${track.tag}.mp3`; link.rel = "noopener";
   document.body.appendChild(link); link.click(); link.remove();
-  showToast(`Подготовка скачивания: ${track.title}`);
+  console.warn("[GHOSVELT]", `Подготовка скачивания: ${track.title}`);
 }
 
 trackGrid.addEventListener("click", event => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
+  if (button.dataset.action === "open-album") {
+    selectedAlbumTitle = button.dataset.album;
+    activeFilter = "album-tracks";
+    $$(".filter-btn").forEach(item => {
+      const active = item.dataset.filter === "albums";
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    renderTracks();
+    trackGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (button.dataset.action === "back-albums") {
+    activeFilter = "albums";
+    selectedAlbumTitle = null;
+    renderTracks();
+    return;
+  }
   const track = TRACKS_DATA.find(item => item.tag === button.dataset.tag);
   if (!track) return;
   if (button.dataset.action === "play") playTrack(track);
@@ -194,13 +287,36 @@ trackGrid.addEventListener("click", event => {
   if (button.dataset.action === "download") downloadTrack(track);
 });
 
+const BRAND_ICONS = {
+  instagram: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="10"/><circle cx="24" cy="24" r="8"/><circle cx="34.5" cy="13.8" r="2" class="icon-fill"/></svg>`,
+  telegram: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M40.5 9.2 34.4 38c-.45 2.03-1.65 2.52-3.34 1.57l-9.23-6.8-4.45 4.28c-.49.49-.9.9-1.84.9l.66-9.4 17.1-15.45c.74-.66-.16-1.03-1.14-.37L10.99 26.1l-9.08-2.84c-1.98-.62-2.02-1.98.42-2.94L37.8 6.4c1.63-.6 3.06.4 2.7 2.8Z"/></svg>`,
+  apple: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M31.8 8.2c1.8-2.1 1.6-4.2 1.6-4.2s-2.7.2-4.7 2.4c-1.8 2-1.8 4-1.8 4s2.8.2 4.9-2.2ZM36.2 25.5c0-5.3 4.3-7.9 4.5-8-2.5-3.7-6.4-4.2-7.8-4.2-3.3-.3-6.4 1.9-8.1 1.9-1.8 0-4.4-1.8-7.2-1.7-3.7.1-7.1 2.2-9 5.5-3.9 6.8-1 16.8 2.8 22.3 1.8 2.7 3.9 5.7 6.7 5.6 2.7-.1 3.7-1.8 7-1.8s4.2 1.8 7.1 1.7c2.9-.1 4.7-2.7 6.5-5.4 2.1-3.1 2.9-6.1 2.9-6.3-.1 0-5.4-2.1-5.4-9.6Z"/></svg>`,
+  "youtube-music": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path class="icon-fill" d="m20 15 14 9-14 9z"/><circle cx="24" cy="24" r="22" class="icon-ring"/></svg>`,
+  spotify: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="currentColor" stroke="none"/><path d="M12 18.5c9-2.5 18-.8 25 2.8M14 25c7.5-1.8 15-.4 21 2.7M16 31.2c5.8-1.2 11-.1 15.5 2.3" fill="none" stroke="#101114" stroke-width="3.1" stroke-linecap="round"/></svg>`,
+  deezer: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M4 29h8v8H4zm11-6h8v14h-8zm11-7h8v21h-8zm11-8h8v29h-8z"/></svg>`,
+};
+
 function renderSocials() {
-  socialGrid.innerHTML = SITE_CONFIG.socials.map(social => {
+  if (socialGrid) socialGrid.innerHTML = (SITE_CONFIG.socials || []).map(social => {
     const url = safeURL(social.url);
     const title = escapeHTML(social.title);
-    return url
-      ? `<a class="social-card" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="${title} GHOSVELT"><strong>${title}</strong><span aria-hidden="true">↗</span></a>`
-      : `<div class="social-card" aria-label="${title} — ссылка скоро появится"><strong>${title}</strong><span aria-hidden="true">↗</span></div>`;
+    const handle = escapeHTML(social.handle || "@ghosvelt");
+    const icon = BRAND_ICONS[social.id] || "";
+    return url ? `<a class="social-card" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="${title} ${handle}">
+      <span class="brand-icon brand-${escapeHTML(social.id)}">${icon}</span>
+      <span class="social-card-copy"><strong>${title}</strong><small>${handle}</small></span><span class="social-arrow" aria-hidden="true">↗</span>
+    </a>` : "";
+  }).join("");
+
+  const platformGrid = $("#platform-grid");
+  if (platformGrid) platformGrid.innerHTML = (SITE_CONFIG.platforms || []).map(platform => {
+    const url = safeURL(platform.url);
+    if (!url) return "";
+    const title = escapeHTML(platform.title);
+    const icon = BRAND_ICONS[platform.id] || "";
+    return `<a class="platform-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть GHOSVELT на ${title}" title="${title}">
+      <span class="platform-icon brand-${escapeHTML(platform.id)}">${icon}</span><span>${title}</span><i aria-hidden="true">↗</i>
+    </a>`;
   }).join("");
 }
 
@@ -264,7 +380,7 @@ function drawSnow(timestamp) {
   animationFrame = requestAnimationFrame(drawSnow);
 }
 function startSnow() {
-  if (!snowContext || reducedMotion || animationFrame !== null) return;
+  if (!snowContext || animationFrame !== null) return;
   snowEnabled = true; snowCanvas.style.display = "block";
   resizeSnowCanvas(); lastFrameTime = 0;
   animationFrame = requestAnimationFrame(drawSnow);
@@ -277,22 +393,29 @@ function stopSnow() {
   if (snowCanvas) snowCanvas.style.display = "none";
 }
 function updateSnowButton() {
+  if (!snowToggle) return;
   snowToggle.setAttribute("aria-pressed", String(snowEnabled));
-  snowToggle.innerHTML = snowEnabled ? "❄️ <span>Снег ✅️</span>" : "❄️ <span>Снег ❌</span>");
+  snowToggle.classList.toggle("is-on", snowEnabled);
+  snowToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state ${snowEnabled ? "state-on" : "state-off"}" aria-hidden="true">${snowEnabled ? "✅" : "❌"}</span>`;
+  snowToggle.setAttribute("aria-label", `Снег: ${snowEnabled ? "включён" : "выключен"}`);
+  snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
 }
 function initializeSnow() {
-  const saved = getStoredBoolean("ghosvelt-snow", true);
-  if (!reducedMotion && saved) startSnow(); else stopSnow();
+  // Respect the device motion preference on first load, while keeping manual toggle available.
+  const saved = getStoredBoolean("ghosvelt-snow", !reducedMotion);
+  if (saved && snowContext) startSnow(); else stopSnow();
   updateSnowButton();
 }
-snowToggle.addEventListener("click", () => {
+snowToggle?.addEventListener("click", () => {
   if (snowEnabled) stopSnow(); else startSnow();
-  storeBoolean("ghosvelt-snow", snowEnabled); updateSnowButton();
+  storeBoolean("ghosvelt-snow", snowEnabled);
+  updateSnowButton();
 });
 window.addEventListener("resize", () => { if (snowEnabled) resizeSnowCanvas(); }, { passive: true });
 
 /* Garland */
 function createGarland() {
+  if (!garland) return;
   garland.innerHTML = "";
   for (let i = 0; i < 32; i++) {
     const bulb = document.createElement("span");
@@ -303,22 +426,27 @@ function createGarland() {
   }
 }
 function setGarland(enabled) {
+  if (!garland || !vibeToggle) return;
   garland.classList.toggle("active", enabled);
   vibeToggle.setAttribute("aria-pressed", String(enabled));
+  vibeToggle.classList.toggle("is-on", enabled);
+  vibeToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state ${enabled ? "state-on" : "state-off"}" aria-hidden="true">${enabled ? "✅" : "❌"}</span>`;
+  vibeToggle.setAttribute("aria-label", `Гирлянда: ${enabled ? "включена" : "выключена"}`);
+  vibeToggle.title = `Гирлянда: ${enabled ? "ВКЛ" : "ВЫКЛ"}`;
   storeBoolean("ghosvelt-vibe", enabled);
 }
 function initializeGarland() {
   createGarland();
   setGarland(getStoredBoolean("ghosvelt-vibe", false));
 }
-vibeToggle.addEventListener("click", () => {
-  const enabled = !garland.classList.contains("active");
+vibeToggle?.addEventListener("click", () => {
+  const enabled = !garland?.classList.contains("active");
   setGarland(enabled);
-  showToast(enabled ? "💡 Гирлянда ✅️" : "💡 Гирлянда ❌");
 });
 
 /* Mobile navigation */
 function initializeMobileMenu() {
+  if (!mobileMenuToggle || !mobileNav) return;
   mobileMenuToggle.addEventListener("click", () => {
     const open = mobileNav.classList.toggle("open");
     mobileMenuToggle.setAttribute("aria-expanded", String(open));

@@ -8,13 +8,13 @@ export const SITE_CONFIG = {
   albumTitle: "Семь кругов",
   albumDescription: "Семь историй. Семь состояний. Один путь через собственные испытания.",
   socials: [
-    { id: "spotify", title: "Spotify", url: "https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP" },
+    { id: "instagram", title: "Instagram", handle: "@ghosvelt", url: "https://www.instagram.com/ghosvelt/" },
+    { id: "telegram", title: "Telegram", handle: "@ghosvelt", url: "https://t.me/ghosvelt" }
+  ],
+  platforms: [
     { id: "apple", title: "Apple Music", url: "https://music.apple.com/us/album/%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0-single/6837622491" },
-    { id: "shazam", title: "Shazam", url: "https://www.shazam.com/artist/ghosvelt/6816679096" },
-    { id: "instagram", title: "Instagram", url: "https://www.instagram.com/ghosvelt/" },
-    { id: "tiktok", title: "TikTok", url: "https://www.tiktok.com/@ghosvelt" },
-    { id: "youtube", title: "YouTube", url: "https://youtube.com/channel/UC-YgUKSeG_ycTN4rvHlJsdA" }, // Вставь ссылку на YouTube
-    { id: "telegram", title: "Telegram", url: "https://t.me/ghosvelt" } // Вставь ссылку на Telegram
+    { id: "youtube-music", title: "YouTube Music", url: "https://music.youtube.com/search?q=GHOSVELT" },
+    { id: "spotify", title: "Spotify", url: "https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP" }
   ]
 };
 
@@ -185,6 +185,7 @@ export const TRACKS_DATA = [
     tag: "dver-nomer-4",
     title: "Дверь номер 4",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/dver-nomer-4.mp3",
@@ -203,6 +204,7 @@ export const TRACKS_DATA = [
     tag: "lichnost",
     title: "Личность",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/lichnost.mp3",
@@ -221,6 +223,7 @@ export const TRACKS_DATA = [
     tag: "moya-galaktika",
     title: "Моя галактика",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/moya-galaktika.mp3",
@@ -239,6 +242,7 @@ export const TRACKS_DATA = [
     tag: "napoleon-bonapart",
     title: "Наполеон Бонапарт",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/napoleon-bonapart.mp3",
@@ -257,6 +261,7 @@ export const TRACKS_DATA = [
     tag: "tsiferblat",
     title: "Циферблат",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/tsiferblat.mp3",
@@ -275,6 +280,7 @@ export const TRACKS_DATA = [
     tag: "devochka-krivorozhanka",
     title: "Девочка Криворожанка",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/devochka-krivorozhanka.mp3",
@@ -293,6 +299,7 @@ export const TRACKS_DATA = [
     tag: "zhrebiy-broshen",
     title: "Жребий брошен",
     releaseType: "album",
+    albumTitle: "Семь кругов",
     meta: "Альбом «Семь кругов» • 2026",
     cover: "covers/sem-krugov.jpg",
     audioUrl: "audio/zhrebiy-broshen.mp3",
