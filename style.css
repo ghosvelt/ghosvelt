@@ -369,3 +369,97 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}butto
   .social-card{min-height:70px}
   .album-track-heading{padding-bottom:18px}
 }
+
+/* GHOSVELT — social links, platform icons and responsive finishing */
+:root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { min-width: 320px; min-height: 100%; overflow-x: clip; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; overflow-x: clip; overflow-y: auto; overscroll-behavior-y: auto; background-color: var(--bg); }
+main, .music-section, .social-section, .footer { background: transparent !important; }
+.music-section { padding-top: clamp(72px, 8vw, 104px); }
+.social-section { padding-top: clamp(68px, 8vw, 100px); padding-bottom: clamp(64px, 8vw, 96px); }
+.music-section::after { width: 100%; max-width: none; background: linear-gradient(90deg, transparent, rgba(160,160,170,.28) 12%, rgba(160,160,170,.28) 88%, transparent); }
+.section-heading { width: 100%; justify-content: center; text-align: center; }
+.section-heading > div { display: flex; flex-direction: column; align-items: center; }
+.track-count { align-items: center; justify-content: center; text-align: center; }
+.track-count span:first-child { font-size: clamp(34px, 5vw, 48px); line-height: 1; }
+.track-count span:last-child { font-size: 9px; }
+.catalog-toolbar { width: min(100%, 900px); margin-inline: auto; }
+.track-grid { width: 100%; }
+
+/* Compact, well-fitted effect buttons */
+.header-actions { flex-shrink: 0; }
+.effect-toggle { box-sizing: border-box; min-width: 108px; min-height: 44px; padding: 8px 10px; gap: 7px; }
+.effect-toggle .toggle-icon { flex: 0 0 auto; font-size: 17px; }
+.effect-toggle .toggle-label { flex: 1 1 auto; white-space: nowrap; }
+.effect-toggle .toggle-state { flex: 0 0 20px; width: 20px; min-width: 20px; height: 20px; min-height: 20px; }
+.mobile-menu-toggle { flex: 0 0 auto; }
+
+/* Personal profiles */
+.social-heading { margin-bottom: 12px; }
+.social-description { max-width: none; margin: 0 auto 25px; text-align: center; }
+.social-grid { width: min(100%, 620px); margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.social-card { min-width: 0; min-height: 82px; padding: 15px 18px; display: flex; align-items: center; justify-content: flex-start; gap: 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 7px; background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); }
+.social-card-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.social-card-copy strong { color: #fff; font-size: 12px; font-weight: 800; }
+.social-card-copy small { color: var(--muted); font-size: 10px; letter-spacing: .5px; }
+.social-arrow { color: var(--red); font-size: 18px; }
+.brand-icon, .platform-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; color: #fff; }
+.brand-icon { width: 43px; height: 43px; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: rgba(255,255,255,.045); }
+.brand-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.brand-icon svg .icon-fill { fill: currentColor; stroke: none; }
+.brand-icon svg .icon-ring { fill: none; stroke: currentColor; stroke-width: 2; }
+.brand-telegram { color: #72b8e9; }
+.brand-instagram { color: #f5a1b7; }
+
+/* Full-width divider and streaming services */
+.platform-divider { width: 100vw; height: 1px; margin: clamp(34px, 5vw, 54px) calc(50% - 50vw) clamp(30px, 4vw, 42px); background: linear-gradient(90deg, transparent, rgba(170,170,180,.42) 12%, rgba(170,170,180,.42) 88%, transparent); }
+.platform-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.platform-heading .eyebrow { margin-bottom: 10px; }
+.platform-heading h3 { font-family: var(--font-heading); font-size: clamp(17px, 2.7vw, 25px); line-height: 1.4; letter-spacing: -.04em; }
+.platform-heading > p:last-child { margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.platform-grid { width: min(100%, 900px); margin: 26px auto 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.platform-link { min-width: 0; min-height: 104px; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255,255,255,.11); border-radius: 7px; background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); transition: transform var(--transition), border-color var(--transition), background var(--transition); }
+.platform-link:hover { transform: translateY(-3px); border-color: rgba(229,25,55,.65); background: rgba(229,25,55,.07); }
+.platform-icon { width: 37px; height: 37px; }
+.platform-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.platform-icon svg .icon-fill { fill: currentColor; stroke: none; }
+.platform-icon svg .icon-ring { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.brand-apple { color: #f0f0f2; }
+.brand-youtube-music { color: #ff5264; }
+.brand-spotify { color: #35cf78; }
+.brand-amazon-music { color: #65b8ed; }
+.brand-shazam { color: #65a7ff; }
+.platform-link > span:nth-child(2) { color: #d7d7dc; font-size: 10px; font-weight: 700; text-align: center; line-height: 1.35; }
+.platform-link > i { color: var(--muted); font-size: 11px; font-style: normal; }
+
+@media (max-width: 700px) {
+  .header-actions { gap: 6px; }
+  .effect-toggle { width: 48px; min-width: 48px; height: 42px; min-height: 42px; padding: 0 5px; gap: 3px; }
+  .effect-toggle .toggle-label { display: none; }
+  .effect-toggle .toggle-icon { font-size: 16px; }
+  .effect-toggle .toggle-state { width: 17px; min-width: 17px; height: 17px; min-height: 17px; flex-basis: 17px; font-size: 11px; }
+  .mobile-menu-toggle { margin-left: 1px; }
+  .section-heading { align-items: center; }
+  .track-count { margin: 16px auto 0; }
+  .social-grid { width: min(100%, 480px); gap: 10px; }
+  .social-card { min-height: 72px; padding: 11px 10px; gap: 9px; }
+  .brand-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .brand-icon svg { width: 22px; height: 22px; }
+  .social-card-copy strong { font-size: 11px; }
+  .social-card-copy small { font-size: 9px; }
+  .platform-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .platform-link { min-height: 91px; padding: 10px 5px; gap: 6px; }
+  .platform-icon { width: 31px; height: 31px; }
+  .platform-icon svg { width: 30px; height: 30px; }
+  .platform-link > span:nth-child(2) { font-size: 9px; }
+  .platform-divider { margin-top: 30px; margin-bottom: 28px; }
+  .social-section { padding-top: 58px; }
+}
+@media (max-width: 370px) {
+  .effect-toggle { width: 43px; min-width: 43px; }
+  .header-inner { gap: 8px; }
+  .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.social-card .brand-icon { color: #fff; }
+.social-card .brand-instagram { color: #f5a1b7; }
+.social-card .brand-telegram { color: #72b8e9; }

@@ -8,13 +8,15 @@ export const SITE_CONFIG = {
   albumTitle: "Семь кругов",
   albumDescription: "Семь историй. Семь состояний. Один путь через собственные испытания.",
   socials: [
-    { id: "spotify", title: "Spotify", url: "https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP" },
+    { id: "instagram", title: "Instagram", handle: "@ghosvelt", url: "https://www.instagram.com/ghosvelt/" },
+    { id: "telegram", title: "Telegram", handle: "@ghosvelt", url: "https://t.me/ghosvelt" }
+  ],
+  platforms: [
     { id: "apple", title: "Apple Music", url: "https://music.apple.com/us/album/%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0-single/6837622491" },
-    { id: "shazam", title: "Shazam", url: "https://www.shazam.com/artist/ghosvelt/6816679096" },
-    { id: "instagram", title: "Instagram", url: "https://www.instagram.com/ghosvelt/" },
-    { id: "tiktok", title: "TikTok", url: "https://www.tiktok.com/@ghosvelt" },
-    { id: "youtube", title: "YouTube", url: "https://youtube.com/channel/UC-YgUKSeG_ycTN4rvHlJsdA" }, // Вставь ссылку на YouTube
-    { id: "telegram", title: "Telegram", url: "https://t.me/ghosvelt" } // Вставь ссылку на Telegram
+    { id: "youtube-music", title: "YouTube Music", url: "https://music.youtube.com/search?q=GHOSVELT" },
+    { id: "spotify", title: "Spotify", url: "https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP" },
+    { id: "amazon-music", title: "Amazon Music", url: "https://music.amazon.com/search/GHOSVELT" },
+    { id: "shazam", title: "Shazam", url: "https://www.shazam.com/artist/ghosvelt/6816679096" }
   ]
 };
 

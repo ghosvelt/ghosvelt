@@ -37,8 +37,10 @@ function showToast(message) {
 function initializeSiteConfig() {
   $("#hero-description").textContent = SITE_CONFIG.description;
   $("#current-year").textContent = new Date().getFullYear();
-  const releaseCount = TRACKS_DATA.filter(track => track.releaseType === "single").length + getAlbums().length;
-  trackCount.textContent = String(releaseCount).padStart(2, "0");
+  const songCount = TRACKS_DATA.length;
+  trackCount.textContent = String(songCount).padStart(2, "0");
+  const countLabel = $("#track-count-label");
+  if (countLabel) countLabel.textContent = "ТРЕКОВ";
 }
 
 function createTrackCard(track) {
@@ -269,13 +271,37 @@ trackGrid.addEventListener("click", event => {
   if (button.dataset.action === "download") downloadTrack(track);
 });
 
+const BRAND_ICONS = {
+  instagram: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="10"/><circle cx="24" cy="24" r="8"/><circle cx="34.5" cy="13.8" r="2" class="icon-fill"/></svg>`,
+  telegram: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M40.5 9.2 34.4 38c-.45 2.03-1.65 2.52-3.34 1.57l-9.23-6.8-4.45 4.28c-.49.49-.9.9-1.84.9l.66-9.4 17.1-15.45c.74-.66-.16-1.03-1.14-.37L10.99 26.1l-9.08-2.84c-1.98-.62-2.02-1.98.42-2.94L37.8 6.4c1.63-.6 3.06.4 2.7 2.8Z"/></svg>`,
+  apple: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M31.8 8.2c1.8-2.1 1.6-4.2 1.6-4.2s-2.7.2-4.7 2.4c-1.8 2-1.8 4-1.8 4s2.8.2 4.9-2.2ZM36.2 25.5c0-5.3 4.3-7.9 4.5-8-2.5-3.7-6.4-4.2-7.8-4.2-3.3-.3-6.4 1.9-8.1 1.9-1.8 0-4.4-1.8-7.2-1.7-3.7.1-7.1 2.2-9 5.5-3.9 6.8-1 16.8 2.8 22.3 1.8 2.7 3.9 5.7 6.7 5.6 2.7-.1 3.7-1.8 7-1.8s4.2 1.8 7.1 1.7c2.9-.1 4.7-2.7 6.5-5.4 2.1-3.1 2.9-6.1 2.9-6.3-.1 0-5.4-2.1-5.4-9.6Z"/></svg>`,
+  "youtube-music": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path class="icon-fill" d="m20 15 14 9-14 9z"/><circle cx="24" cy="24" r="22" class="icon-ring"/></svg>`,
+  spotify: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="icon-fill"/><path d="M12 19c8-2.4 17-.9 24 3M14 25c7-1.8 14-.6 20 2.5M16 31c5.5-1.3 10.5-.3 15 2"/></svg>`,
+  "amazon-music": `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 29c9 7 22 8 31 1M11 35c8 5 19 6 27 2"/><path class="icon-fill" d="M25 7v19.2a5.2 5.2 0 1 1-3-4.7V11l14-3v15.2a5.2 5.2 0 1 1-3-4.7V5z"/></svg>`,
+  shazam: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M24 3a21 21 0 1 0 0 42 21 21 0 0 0 0-42Zm8.8 13.4-6.1 6.1 6.1 6.1-3.2 3.2-6.1-6.1-6.1 6.1-3.2-3.2 6.1-6.1-6.1-6.1 3.2-3.2 6.1 6.1 6.1-6.1z"/></svg>`
+};
+
 function renderSocials() {
-  socialGrid.innerHTML = SITE_CONFIG.socials.map(social => {
+  if (socialGrid) socialGrid.innerHTML = (SITE_CONFIG.socials || []).map(social => {
     const url = safeURL(social.url);
     const title = escapeHTML(social.title);
-    return url
-      ? `<a class="social-card" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="${title} GHOSVELT"><strong>${title}</strong><span aria-hidden="true">↗</span></a>`
-      : `<div class="social-card" aria-label="${title} — ссылка скоро появится"><strong>${title}</strong><span aria-hidden="true">↗</span></div>`;
+    const handle = escapeHTML(social.handle || "@ghosvelt");
+    const icon = BRAND_ICONS[social.id] || "";
+    return url ? `<a class="social-card" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="${title} ${handle}">
+      <span class="brand-icon brand-${escapeHTML(social.id)}">${icon}</span>
+      <span class="social-card-copy"><strong>${title}</strong><small>${handle}</small></span><span class="social-arrow" aria-hidden="true">↗</span>
+    </a>` : "";
+  }).join("");
+
+  const platformGrid = $("#platform-grid");
+  if (platformGrid) platformGrid.innerHTML = (SITE_CONFIG.platforms || []).map(platform => {
+    const url = safeURL(platform.url);
+    if (!url) return "";
+    const title = escapeHTML(platform.title);
+    const icon = BRAND_ICONS[platform.id] || "";
+    return `<a class="platform-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть GHOSVELT на ${title}" title="${title}">
+      <span class="platform-icon brand-${escapeHTML(platform.id)}">${icon}</span><span>${title}</span><i aria-hidden="true">↗</i>
+    </a>`;
   }).join("");
 }
 
