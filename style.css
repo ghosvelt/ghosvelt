@@ -463,3 +463,124 @@ main, .music-section, .social-section, .footer { background: transparent !import
 .social-card .brand-icon { color: #fff; }
 .social-card .brand-instagram { color: #f5a1b7; }
 .social-card .brand-telegram { color: #72b8e9; }
+
+/* GHOSVELT — focused final polish */
+/* Full-width hero divider matches the section dividers below. */
+.hero-line {
+  display: block;
+  width: 100vw;
+  max-width: 100vw;
+  height: 1px;
+  margin: clamp(26px, 4vw, 42px) calc(50% - 50vw) 0;
+  background: linear-gradient(90deg, transparent, rgba(170,170,180,.42) 12%, rgba(170,170,180,.42) 88%, transparent);
+}
+.hero-content { padding-bottom: clamp(28px, 4vw, 44px); }
+.hero { padding-bottom: 0; }
+/* Compact section rhythm; preserve the existing dark visual language. */
+.music-section { padding-top: clamp(42px, 5vw, 64px) !important; padding-bottom: clamp(46px, 6vw, 72px) !important; }
+.social-section { padding-top: clamp(42px, 5vw, 64px) !important; padding-bottom: clamp(42px, 5vw, 64px) !important; }
+.music-section .section-heading { margin-bottom: 26px; }
+.social-description { margin-bottom: 22px; }
+.platform-divider { margin-top: clamp(26px, 4vw, 38px); margin-bottom: clamp(24px, 3vw, 32px); }
+/* Effect controls: no clipping, no overlap with menu or header decoration. */
+.header-actions { gap: clamp(7px, 1.2vw, 12px); }
+.effect-toggle {
+  min-width: 96px;
+  min-height: 42px;
+  padding: 6px 9px;
+  gap: 7px;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+.effect-toggle .toggle-icon { flex: 0 0 auto; width: 21px; text-align: center; font-size: 17px; }
+.effect-toggle .toggle-label { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+.effect-toggle .toggle-state { flex: 0 0 20px; width: 20px; min-width: 20px; height: 20px; min-height: 20px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
+/* The play/pause state is reflected on the actual cover overlay. */
+.track-play-overlay { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.track-play-overlay.is-playing { background: var(--red); color: #fff; box-shadow: 0 0 0 4px rgba(229,25,55,.18), 0 0 22px rgba(229,25,55,.35); }
+/* Rights notice belongs in the footer, not between the catalogue and socials. */
+.footer-inner { row-gap: 8px; }
+.footer-copyright { margin: 0; }
+.footer-rights { flex: 1 1 100%; order: 4; margin: 0; padding-top: 10px; border-top: 1px solid rgba(160,160,170,.16); color: var(--muted); font-size: 8px; line-height: 1.6; letter-spacing: 1.25px; text-align: center; }
+@media (max-width: 700px) {
+  .hero-content { padding-bottom: 28px; }
+  .hero-line { margin-top: 25px; }
+  .effect-toggle { width: 48px; min-width: 48px; height: 42px; min-height: 42px; padding: 0 5px; gap: 3px; }
+  .effect-toggle .toggle-label { display: none; }
+  .effect-toggle .toggle-icon { width: 19px; font-size: 16px; }
+  .effect-toggle .toggle-state { flex-basis: 18px; width: 18px; min-width: 18px; height: 18px; min-height: 18px; font-size: 11px; }
+  .music-section { padding-top: 42px !important; padding-bottom: 48px !important; }
+  .social-section { padding-top: 42px !important; padding-bottom: 42px !important; }
+  .footer-rights { font-size: 7px; letter-spacing: .9px; }
+}
+
+/* GHOSVELT — focused refinement pass */
+.hero {
+  min-height: 0;
+  align-items: center;
+}
+.hero-content {
+  width: min(var(--container), calc(100% - 48px));
+  padding-top: clamp(54px, 7vh, 82px);
+  padding-bottom: clamp(38px, 5vh, 58px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-description {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.hero-divider {
+  flex: 0 0 auto;
+  margin: clamp(25px, 3.5vw, 38px) calc(50% - 50vw) 0;
+}
+.hero-bottom { display: none; }
+
+/* Consistent, tighter rhythm between the main sections */
+.music-section { padding-top: clamp(48px, 6vw, 68px); padding-bottom: clamp(48px, 6vw, 68px); }
+.social-section { padding-top: clamp(46px, 5.5vw, 64px); padding-bottom: clamp(44px, 5.5vw, 64px); }
+.music-section .section-heading { margin-bottom: 28px; }
+.catalog-toolbar { margin-bottom: 24px; }
+.social-description { margin-bottom: 20px; }
+.platform-divider { margin-top: clamp(28px, 4vw, 42px); margin-bottom: clamp(24px, 3.5vw, 34px); }
+.platform-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.brand-deezer { color: #b49bff; }
+
+/* Track artwork playback state mirrors the real audio state */
+.track-play-overlay { z-index: 2; font-family: var(--font-body); font-size: 15px; font-weight: 900; line-height: 1; }
+.track-play-overlay.is-playing { background: #fff; color: var(--red); box-shadow: 0 0 0 4px rgba(229,25,55,.24), 0 0 24px var(--red-glow); }
+.track-play-overlay[aria-pressed="true"] { transform: scale(1.04); }
+
+/* Legal line belongs in the footer, not between catalogue and socials */
+.footer-inner { gap: 16px; }
+.footer-legal { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+.footer-legal p { flex: 0 0 auto; order: 0; color: var(--muted); font-size: 8px; letter-spacing: 1.5px; }
+.footer-legal small { color: var(--muted); font-size: 7px; font-weight: 700; letter-spacing: 1.2px; line-height: 1.6; }
+.footer-inner > p { display: none; }
+
+@media (max-width: 700px) {
+  .hero-content { width: calc(100% - 34px); padding-top: 48px; padding-bottom: 42px; }
+  .hero-title { margin-top: 16px; }
+  .hero-description { font-size: clamp(14px, 3.8vw, 16px); line-height: 1.75; }
+  .hero-divider { margin-top: 25px; }
+  .music-section { padding-top: 48px; padding-bottom: 48px; }
+  .social-section { padding-top: 46px; padding-bottom: 48px; }
+  .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .footer-inner { min-height: 100px; padding: 20px 42px; }
+  .footer-legal { flex-basis: 100%; }
+}
+@media (min-width: 701px) {
+  .hero-content { padding-inline: 0; }
+}
+
+/* Footer legal line sits neatly with the primary copyright. */
+.footer-legal { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; text-align: center; }
+.footer-legal .footer-copyright { margin: 0; }
+.footer-legal .footer-rights { display: block; flex: none; order: initial; margin: 0; padding: 8px 0 0; border-top: 1px solid rgba(160,160,170,.16); color: var(--muted); font-size: 8px; line-height: 1.6; letter-spacing: 1.15px; text-align: center; }
+.brand-deezer { color: #b6a0ff; }
+@media (max-width: 700px) {
+  .footer-legal { flex: 1 1 100%; order: 3; }
+  .footer-legal .footer-rights { font-size: 7px; letter-spacing: .8px; }
+}
