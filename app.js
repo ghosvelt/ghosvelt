@@ -107,10 +107,10 @@ function updatePlayerCover(track) {
 }
 
 async function playTrack(track) {
-  if (!track?.audioUrl) return showToast("Аудиофайл пока не добавлен.");
+  if (!track?.audioUrl) return showToast("Аудиофайл пока не добавлен");
   if (currentTrack?.tag === track.tag) {
     if (audio.paused) {
-      try { await audio.play(); } catch { showToast("Не удалось воспроизвести аудио."); }
+      try { await audio.play(); } catch { showToast("Не удалось воспроизвести аудио"); }
     } else audio.pause();
     return;
   }
@@ -126,8 +126,8 @@ async function playTrack(track) {
   playerDuration.textContent = "0:00";
   try { await audio.play(); }
   catch (error) {
-    if (error.name === "NotAllowedError") showToast("Нажмите кнопку воспроизведения ещё раз.");
-    else showToast("Не удалось загрузить MP3. Проверьте файл.");
+    if (error.name === "NotAllowedError") showToast("Нажмите кнопку воспроизведения ещё раз");
+    else showToast("Не удалось загрузить");
   }
 }
 
@@ -167,7 +167,7 @@ function openLyrics(track) {
   if (!track) return;
   lyricsTitle.textContent = track.title;
   lyricsMeta.textContent = track.meta;
-  lyricsContent.textContent = track.lyrics || "Текст песни скоро появится.";
+  lyricsContent.textContent = track.lyrics || "Текст песни скоро появится";
   if (!lyricsModal.open) lyricsModal.showModal();
   lyricsContent.scrollTop = 0;
 }
@@ -278,7 +278,7 @@ function stopSnow() {
 }
 function updateSnowButton() {
   snowToggle.setAttribute("aria-pressed", String(snowEnabled));
-  snowToggle.innerHTML = snowEnabled ? "❄️ <span>Снег ✅️</span>" : "❄️ <span>Снег ❌</span>";
+  snowToggle.innerHTML = snowEnabled ? "❄️ <span>Снег ✅️</span>" : "❄️ <span>Снег ❌</span>");
 }
 function initializeSnow() {
   const saved = getStoredBoolean("ghosvelt-snow", true);
