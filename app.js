@@ -264,7 +264,7 @@ function drawSnow(timestamp) {
   animationFrame = requestAnimationFrame(drawSnow);
 }
 function startSnow() {
-  if (!snowContext || reducedMotion || animationFrame !== null) return;
+  if (!snowContext || animationFrame !== null) return;
   snowEnabled = true; snowCanvas.style.display = "block";
   resizeSnowCanvas(); lastFrameTime = 0;
   animationFrame = requestAnimationFrame(drawSnow);
@@ -277,12 +277,18 @@ function stopSnow() {
   if (snowCanvas) snowCanvas.style.display = "none";
 }
 function updateSnowButton() {
+  if (!snowToggle) return;
   snowToggle.setAttribute("aria-pressed", String(snowEnabled));
-  snowToggle.innerHTML = snowEnabled ? "❄️ <span>Снег ✅️</span>" : "❄️ <span>Снег ❌</span>");
+  snowToggle.classList.toggle("is-on", snowEnabled);
+  snowToggle.innerHTML = snowEnabled
+    ? '<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state" aria-hidden="true">ВКЛ</span>'
+    : '<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state" aria-hidden="true">ВЫКЛ</span>';
+  snowToggle.setAttribute("aria-label", `Снег: ${snowEnabled ? "включён" : "выключен"}`);
+  snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
 }
 function initializeSnow() {
   const saved = getStoredBoolean("ghosvelt-snow", true);
-  if (!reducedMotion && saved) startSnow(); else stopSnow();
+  if (saved && !reducedMotion) startSnow(); else stopSnow();
   updateSnowButton();
 }
 snowToggle.addEventListener("click", () => {
@@ -303,8 +309,15 @@ function createGarland() {
   }
 }
 function setGarland(enabled) {
+  if (!garland || !vibeToggle) return;
   garland.classList.toggle("active", enabled);
   vibeToggle.setAttribute("aria-pressed", String(enabled));
+  vibeToggle.classList.toggle("is-on", enabled);
+  vibeToggle.innerHTML = enabled
+    ? '<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state" aria-hidden="true">ВКЛ</span>'
+    : '<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state" aria-hidden="true">ВЫКЛ</span>';
+  vibeToggle.setAttribute("aria-label", `Гирлянда: ${enabled ? "включена" : "выключена"}`);
+  vibeToggle.title = `Гирлянда: ${enabled ? "ВКЛ" : "ВЫКЛ"}`;
   storeBoolean("ghosvelt-vibe", enabled);
 }
 function initializeGarland() {
