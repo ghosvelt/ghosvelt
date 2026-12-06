@@ -740,3 +740,51 @@ main, .music-section, .social-section, .footer { background: transparent !import
     gap: 10px;
   }
 }
+
+
+/* GHOSVELT — social cards aligned with LISTEN EVERYWHERE platform cards */
+.social-heading { justify-content: center; text-align: center; margin-bottom: 22px; }
+.social-title-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.social-title-wrap > .eyebrow { margin-bottom: 10px; }
+.social-title-wrap h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(17px, 2.7vw, 25px); line-height: 1.4; letter-spacing: -.04em; }
+.social-grid {
+  width: min(100%, 720px);
+  margin: 26px auto 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  justify-content: center;
+}
+.social-card {
+  grid-column: span 2;
+  min-width: 0;
+  min-height: 104px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+.social-card:first-child { grid-column: 2 / span 2; }
+.social-card:last-child { grid-column: 4 / span 2; }
+.social-card:hover { transform: translateY(-3px); border-color: rgba(229,25,55,.65); background: rgba(229,25,55,.07); }
+.social-card .brand-icon { width: 37px; height: 37px; border: 0; border-radius: 0; background: transparent; }
+.social-card .brand-icon svg { width: 34px; height: 34px; }
+.social-card-copy { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.social-card-copy strong { color: #d7d7dc; font-size: 10px; font-weight: 700; line-height: 1.35; }
+.social-card-copy small { color: var(--muted); font-size: 9px; letter-spacing: .3px; }
+.social-arrow { position: absolute; top: 8px; right: 10px; color: var(--muted); font-size: 11px; }
+.social-card { position: relative; }
+@media (max-width: 700px) {
+  .social-grid { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .social-card { min-height: 91px; padding: 10px 5px; gap: 6px; }
+  .social-card .brand-icon { width: 31px; height: 31px; }
+  .social-card .brand-icon svg { width: 30px; height: 30px; }
+  .social-card-copy strong { font-size: 9px; }
+  .social-card-copy small { font-size: 8px; }
+}
