@@ -1,22 +1,24 @@
-/* GHOSVELT — TikTok social card alignment + Supabase live counters */
+/* GHOSVELT — 3 socials in one row + logs.txt button + counters */
 .brand-tiktok { color: #ff4d6d; }
 .social-grid {
   width: min(100%, 720px);
   margin: 26px auto 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 12px;
   justify-content: center;
 }
 .social-card,
 .social-card:first-child,
 .social-card:last-child {
-  grid-column: auto;
+  grid-column: auto !important;
+  width: 100%;
+  min-width: 0;
 }
 @media (max-width: 700px) {
   .social-grid {
     width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 10px;
     margin-top: 20px;
   }
@@ -44,12 +46,19 @@
   background: var(--red);
   color: #fff;
 }
+.footer-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
 .site-visits-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  margin-top: 8px;
   padding: 6px 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
@@ -72,15 +81,19 @@
   background: var(--red);
   box-shadow: 0 0 8px var(--red);
 }
-@media (max-width: 700px) {
-  .action-count {
-    min-width: 16px;
-    height: 15px;
-    padding: 0 4px;
-    font-size: 7px;
-  }
-  .site-visits-badge {
-    font-size: 7px;
-    letter-spacing: 1px;
-  }
+.logs-download-btn {
+  padding: 6px 11px;
+  border: 1px solid rgba(229, 25, 55, 0.45);
+  border-radius: 999px;
+  background: rgba(229, 25, 55, 0.1);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.logs-download-btn:hover {
+  background: var(--red);
+  border-color: var(--red);
 }
