@@ -1,4 +1,6 @@
 import { SITE_CONFIG, TRACKS_DATA } from "./tracks.js";
+import { LYRICS_DATA } from "./lyrics.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./stats-config.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -26,12 +28,84 @@ const mobileMenuToggle = $("#mobile-menu-toggle"), mobileNav = $("#mobile-nav");
 let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* Supabase anonymous statistics */
+const STATS_ENABLED = Boolean(
+  SUPABASE_URL &&
+  SUPABASE_ANON_KEY &&
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("YOUR_PROJECT") &&
+  !SUPABASE_ANON_KEY.includes("YOUR_ANON")
+);
+
+function getOrCreateVisitorSeed() {
+  const key = "ghosvelt-visitor-seed";
+  try {
+    let seed = localStorage.getItem(key);
+    if (!seed) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      seed = [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(key, seed);
+    }
+    return seed;
+  } catch {
+    return `${navigator.userAgent}|${screen.width}x${screen.height}|${Intl.DateTimeFormat().resolvedOptions().timeZone || "utc"}`;
+  }
+}
+
+async function getVisitorHash() {
+  const raw = `ghosvelt-v1:${getOrCreateVisitorSeed()}`;
+  const data = new TextEncoder().encode(raw);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function callSupabaseRpc(fnName, payload) {
+  if (!STATS_ENABLED || !crypto?.subtle) return null;
+  try {
+    const response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${fnName}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      },
+      body: JSON.stringify(payload),
+      keepalive: true
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+async function trackSiteVisit() {
+  try {
+    const hash = await getVisitorHash();
+    await callSupabaseRpc("record_site_visit", { p_visitor_hash: hash });
+  } catch {}
+}
+
+async function trackAction(trackId, actionType) {
+  if (!trackId || !["download", "lyrics"].includes(actionType)) return;
+  try {
+    const hash = await getVisitorHash();
+    await callSupabaseRpc("record_track_action", {
+      p_track_id: trackId,
+      p_action_type: actionType,
+      p_visitor_hash: hash
+    });
+  } catch {}
+}
 
 function initializeSiteConfig() {
-  $("#hero-description").textContent = SITE_CONFIG.description;
-  $("#current-year").textContent = new Date().getFullYear();
+  const heroDesc = $("#hero-description");
+  if (heroDesc) heroDesc.textContent = SITE_CONFIG.description;
+  const yearEl = $("#current-year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
   const songCount = TRACKS_DATA.length;
-  trackCount.textContent = String(songCount).padStart(2, "0");
+  if (trackCount) trackCount.textContent = String(songCount).padStart(2, "0");
   const countLabel = $("#track-count-label");
   if (countLabel) countLabel.textContent = "ТРЕКОВ";
 }
@@ -189,6 +263,7 @@ function togglePlayback() {
   if (audio.paused) audio.play().catch(() => console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио."));
   else audio.pause();
 }
+
 function syncTrackPlayButtons() {
   if (!trackGrid) return;
   const isPlaying = Boolean(currentTrack && !audio.paused && !audio.ended);
@@ -242,13 +317,15 @@ function openLyrics(track) {
   if (!track) return;
   lyricsTitle.textContent = track.title;
   lyricsMeta.textContent = track.meta;
-  lyricsContent.textContent = track.lyrics || "Текст песни скоро появится";
+  const text = track.lyrics || LYRICS_DATA[track.tag] || "Текст песни скоро появится";
+  lyricsContent.textContent = text;
   if (!lyricsModal.open) lyricsModal.showModal();
   lyricsContent.scrollTop = 0;
+  trackAction(track.tag, "lyrics");
 }
 function closeLyrics() { if (lyricsModal.open) lyricsModal.close(); }
-$("#modal-close").addEventListener("click", closeLyrics);
-lyricsModal.addEventListener("click", event => { if (event.target === lyricsModal) closeLyrics(); });
+$("#modal-close")?.addEventListener("click", closeLyrics);
+lyricsModal?.addEventListener("click", event => { if (event.target === lyricsModal) closeLyrics(); });
 
 function downloadTrack(track) {
   const url = safeURL(track?.downloadUrl);
@@ -256,10 +333,10 @@ function downloadTrack(track) {
   const link = document.createElement("a");
   link.href = url; link.download = `${track.tag}.mp3`; link.rel = "noopener";
   document.body.appendChild(link); link.click(); link.remove();
-  console.warn("[GHOSVELT]", `Подготовка скачивания: ${track.title}`);
+  trackAction(track.tag, "download");
 }
 
-trackGrid.addEventListener("click", event => {
+trackGrid?.addEventListener("click", event => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   if (button.dataset.action === "open-album") {
@@ -401,7 +478,6 @@ function updateSnowButton() {
   snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
 }
 function initializeSnow() {
-  // Respect the device motion preference on first load, while keeping manual toggle available.
   const saved = getStoredBoolean("ghosvelt-snow", !reducedMotion);
   if (saved && snowContext) startSnow(); else stopSnow();
   updateSnowButton();
@@ -467,6 +543,7 @@ function initializeApp() {
   initializeSnow();
   initializeGarland();
   initializeMobileMenu();
+  trackSiteVisit();
   console.info(`[GHOSVELT] Website initialized. Tracks: ${TRACKS_DATA.length}`);
 }
 initializeApp();

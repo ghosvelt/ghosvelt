@@ -1,108 +1,137 @@
--- GHOSVELT public counters for Supabase (run once in SQL Editor)
--- Stores a SHA-256 visitor hash, never the original IP address.
+-- GHOSVELT STATS DATABASE
 
-create table if not exists public.ghosvelt_events (
+create table if not exists public.site_visits (
   id bigint generated always as identity primary key,
-  visitor_hash text not null check (visitor_hash ~ '^[a-f0-9]{64}$'),
-  event_type text not null check (event_type in ('visit', 'download', 'lyrics')),
-  event_day date not null,
-  track_id text null,
+  visitor_hash text not null,
+  visit_date date not null default current_date,
   created_at timestamptz not null default now(),
-  check (
-    (event_type = 'visit' and track_id is null) or
-    (event_type in ('download', 'lyrics') and track_id ~ '^[a-z0-9-]{1,80}$')
-  )
+  unique (visitor_hash, visit_date)
 );
 
-create unique index if not exists ghosvelt_unique_daily_visit
-  on public.ghosvelt_events(visitor_hash, event_day)
-  where event_type = 'visit';
-create unique index if not exists ghosvelt_unique_track_action
-  on public.ghosvelt_events(visitor_hash, event_type, track_id)
-  where event_type in ('download', 'lyrics');
-
-create table if not exists public.ghosvelt_counters (
-  counter_key text primary key,
-  total bigint not null default 0 check (total >= 0)
+create table if not exists public.track_actions (
+  id bigint generated always as identity primary key,
+  track_id text not null,
+  action_type text not null
+    check (action_type in ('download', 'lyrics')),
+  visitor_hash text not null,
+  action_date date not null default current_date,
+  created_at timestamptz not null default now(),
+  unique (track_id, action_type, visitor_hash, action_date)
 );
-insert into public.ghosvelt_counters(counter_key, total)
-values ('site_visits', 0) on conflict (counter_key) do nothing;
 
-alter table public.ghosvelt_events enable row level security;
-alter table public.ghosvelt_counters enable row level security;
-revoke all on public.ghosvelt_events from anon, authenticated;
-revoke all on public.ghosvelt_counters from anon, authenticated;
+alter table public.site_visits enable row level security;
+alter table public.track_actions enable row level security;
 
-create or replace function public.record_site_visit(p_visitor_hash text, p_day date)
-returns bigint
+revoke all on public.site_visits from anon, authenticated;
+revoke all on public.track_actions from anon, authenticated;
+
+create or replace function public.record_site_visit(
+  p_visitor_hash text
+)
+returns boolean
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
-declare inserted_rows integer; current_total bigint;
+declare
+  inserted_count integer;
 begin
-  if p_visitor_hash is null or p_visitor_hash !~ '^[a-f0-9]{64}$' or p_day is null then
-    raise exception 'Invalid visit parameters';
+  if p_visitor_hash is null
+     or length(p_visitor_hash) <> 64
+     or p_visitor_hash !~ '^[a-f0-9]+$' then
+    raise exception 'Invalid visitor hash';
   end if;
-  insert into public.ghosvelt_events(visitor_hash, event_type, event_day, track_id)
-  values (p_visitor_hash, 'visit', p_day, null)
-  on conflict (visitor_hash, event_day) where event_type = 'visit' do nothing;
-  get diagnostics inserted_rows = row_count;
-  if inserted_rows = 1 then
-    insert into public.ghosvelt_counters(counter_key, total)
-    values ('site_visits', 1)
-    on conflict (counter_key) do update set total = public.ghosvelt_counters.total + 1
-    returning total into current_total;
-  else
-    select total into current_total from public.ghosvelt_counters where counter_key = 'site_visits';
-  end if;
-  return coalesce(current_total, 0);
+
+  insert into public.site_visits (visitor_hash)
+  values (p_visitor_hash)
+  on conflict (visitor_hash, visit_date) do nothing;
+
+  get diagnostics inserted_count = row_count;
+  return inserted_count > 0;
 end;
 $$;
 
-create or replace function public.record_track_action(p_visitor_hash text, p_track_id text, p_action text)
-returns bigint
+create or replace function public.record_track_action(
+  p_track_id text,
+  p_action_type text,
+  p_visitor_hash text
+)
+returns boolean
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
-declare inserted_rows integer; current_total bigint; counter_name text;
+declare
+  inserted_count integer;
 begin
-  if p_visitor_hash is null or p_visitor_hash !~ '^[a-f0-9]{64}$'
-     or p_track_id is null or p_track_id !~ '^[a-z0-9-]{1,80}$'
-     or p_action is null or p_action not in ('download', 'lyrics') then
-    raise exception 'Invalid track action parameters';
+  if p_track_id is null or length(p_track_id) > 100 then
+    raise exception 'Invalid track ID';
   end if;
-  counter_name := 'track:' || p_track_id || ':' || case when p_action = 'download' then 'downloads' else 'lyrics' end;
-  insert into public.ghosvelt_events(visitor_hash, event_type, event_day, track_id)
-  values (p_visitor_hash, p_action, (now() at time zone 'utc')::date, p_track_id)
-  on conflict (visitor_hash, event_type, track_id)
-    where event_type in ('download', 'lyrics') do nothing;
-  get diagnostics inserted_rows = row_count;
-  if inserted_rows = 1 then
-    insert into public.ghosvelt_counters(counter_key, total)
-    values (counter_name, 1)
-    on conflict (counter_key) do update set total = public.ghosvelt_counters.total + 1
-    returning total into current_total;
-  else
-    select total into current_total from public.ghosvelt_counters where counter_key = counter_name;
+
+  if p_action_type not in ('download', 'lyrics') then
+    raise exception 'Invalid action type';
   end if;
-  return coalesce(current_total, 0);
+
+  if p_visitor_hash is null
+     or length(p_visitor_hash) <> 64
+     or p_visitor_hash !~ '^[a-f0-9]+$' then
+    raise exception 'Invalid visitor hash';
+  end if;
+
+  insert into public.track_actions (
+    track_id, action_type, visitor_hash
+  )
+  values (
+    p_track_id, p_action_type, p_visitor_hash
+  )
+  on conflict (
+    track_id, action_type, visitor_hash, action_date
+  ) do nothing;
+
+  get diagnostics inserted_count = row_count;
+  return inserted_count > 0;
 end;
 $$;
 
 create or replace function public.get_public_stats()
-returns table(counter_key text, total bigint)
+returns jsonb
 language sql
+stable
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
-  select c.counter_key, c.total from public.ghosvelt_counters c;
+  select jsonb_build_object(
+    'visits',
+    (select count(*) from public.site_visits),
+    'tracks',
+    coalesce((
+      select jsonb_object_agg(
+        track_id,
+        jsonb_build_object(
+          'downloads', downloads,
+          'lyrics', lyrics
+        )
+      )
+      from (
+        select
+          track_id,
+          count(*) filter (
+            where action_type = 'download'
+          ) as downloads,
+          count(*) filter (
+            where action_type = 'lyrics'
+          ) as lyrics
+        from public.track_actions
+        group by track_id
+      ) stats
+    ), '{}'::jsonb)
+  );
 $$;
 
-revoke all on function public.record_site_visit(text, date) from public;
+revoke all on function public.record_site_visit(text) from public;
 revoke all on function public.record_track_action(text, text, text) from public;
 revoke all on function public.get_public_stats() from public;
-grant execute on function public.record_site_visit(text, date) to anon;
-grant execute on function public.record_track_action(text, text, text) to anon;
-grant execute on function public.get_public_stats() to anon;
+
+grant execute on function public.record_site_visit(text) to anon, authenticated;
+grant execute on function public.record_track_action(text, text, text) to anon, authenticated;
+grant execute on function public.get_public_stats() to anon, authenticated;
