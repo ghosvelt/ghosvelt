@@ -37,6 +37,19 @@ const STATS_ENABLED = Boolean(
   !SUPABASE_ANON_KEY.includes("YOUR_ANON")
 );
 
+let publicStats = {
+  visits: 0,
+  tracks: {}
+};
+
+function getTrackStats(tag) {
+  const item = publicStats.tracks?.[tag] || {};
+  return {
+    downloads: Number(item.downloads) || 0,
+    lyrics: Number(item.lyrics) || 0
+  };
+}
+
 function getOrCreateVisitorSeed() {
   const key = "ghosvelt-visitor-seed";
   try {
@@ -60,8 +73,8 @@ async function getVisitorHash() {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function callSupabaseRpc(fnName, payload) {
-  if (!STATS_ENABLED || !crypto?.subtle) return null;
+async function callSupabaseRpc(fnName, payload = {}) {
+  if (!STATS_ENABLED) return null;
   try {
     const response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${fnName}`, {
       method: "POST",
@@ -80,22 +93,76 @@ async function callSupabaseRpc(fnName, payload) {
   }
 }
 
+function updateStatsUI() {
+  const visitsEl = $("#site-visits-count");
+  if (visitsEl) visitsEl.textContent = String(publicStats.visits || 0);
+
+  $$(".track-card", trackGrid).forEach(card => {
+    const tag = card.dataset.trackTag;
+    if (!tag) return;
+    const stats = getTrackStats(tag);
+    const lyricsCountEl = card.querySelector("[data-stat='lyrics']");
+    const downloadCountEl = card.querySelector("[data-stat='download']");
+    if (lyricsCountEl) lyricsCountEl.textContent = String(stats.lyrics);
+    if (downloadCountEl) downloadCountEl.textContent = String(stats.downloads);
+  });
+}
+
+function ensureVisitsBadge() {
+  const footerLegal = $(".footer-legal") || $(".footer-inner");
+  if (!footerLegal || $("#site-visits-badge")) return;
+  const badge = document.createElement("div");
+  badge.id = "site-visits-badge";
+  badge.className = "site-visits-badge";
+  badge.innerHTML = `<span class="visits-dot" aria-hidden="true"></span><span>ПОСЕЩЕНИЙ САЙТА:</span> <strong id="site-visits-count">${publicStats.visits || 0}</strong>`;
+  footerLegal.appendChild(badge);
+}
+
+async function loadPublicStats() {
+  const data = await callSupabaseRpc("get_public_stats");
+  if (data && typeof data === "object") {
+    publicStats = {
+      visits: Number(data.visits) || 0,
+      tracks: data.tracks && typeof data.tracks === "object" ? data.tracks : {}
+    };
+    updateStatsUI();
+  }
+}
+
 async function trackSiteVisit() {
   try {
+    if (!crypto?.subtle) return;
     const hash = await getVisitorHash();
-    await callSupabaseRpc("record_site_visit", { p_visitor_hash: hash });
+    const inserted = await callSupabaseRpc("record_site_visit", { p_visitor_hash: hash });
+    if (inserted === true) {
+      publicStats.visits = (Number(publicStats.visits) || 0) + 1;
+      updateStatsUI();
+    }
+    await loadPublicStats();
   } catch {}
 }
 
 async function trackAction(trackId, actionType) {
   if (!trackId || !["download", "lyrics"].includes(actionType)) return;
   try {
+    if (!crypto?.subtle) return;
     const hash = await getVisitorHash();
-    await callSupabaseRpc("record_track_action", {
+    const inserted = await callSupabaseRpc("record_track_action", {
       p_track_id: trackId,
       p_action_type: actionType,
       p_visitor_hash: hash
     });
+    if (inserted === true) {
+      if (!publicStats.tracks[trackId]) {
+        publicStats.tracks[trackId] = { downloads: 0, lyrics: 0 };
+      }
+      if (actionType === "download") {
+        publicStats.tracks[trackId].downloads = (Number(publicStats.tracks[trackId].downloads) || 0) + 1;
+      } else {
+        publicStats.tracks[trackId].lyrics = (Number(publicStats.tracks[trackId].lyrics) || 0) + 1;
+      }
+      updateStatsUI();
+    }
   } catch {}
 }
 
@@ -113,6 +180,7 @@ function initializeSiteConfig() {
 function createTrackCard(track) {
   const title = escapeHTML(track.title), tag = escapeHTML(track.tag);
   const cover = escapeHTML(track.cover), meta = escapeHTML(track.meta);
+  const stats = getTrackStats(track.tag);
   return `<article class="track-card" data-track-tag="${tag}">
     <div class="track-cover-wrap">
       <img class="track-cover" src="${cover}" alt="Обложка трека ${title}" loading="lazy" decoding="async">
@@ -124,8 +192,14 @@ function createTrackCard(track) {
       <h3 class="track-title">${title}</h3>
       <p class="track-meta">${meta}</p>
       <div class="track-card-actions">
-        <button class="track-action" type="button" data-action="lyrics" data-tag="${tag}">≡ Текст</button>
-        <button class="track-action" type="button" data-action="download" data-tag="${tag}">↓ Скачать</button>
+        <button class="track-action" type="button" data-action="lyrics" data-tag="${tag}">
+          <span>≡ Текст</span>
+          <span class="action-count" data-stat="lyrics">${stats.lyrics}</span>
+        </button>
+        <button class="track-action" type="button" data-action="download" data-tag="${tag}">
+          <span>↓ Скачать</span>
+          <span class="action-count" data-stat="download">${stats.downloads}</span>
+        </button>
       </div>
     </div>
   </article>`;
@@ -202,6 +276,7 @@ function renderTracks() {
     if (image.complete && image.naturalWidth === 0) onError();
   });
   syncTrackPlayButtons();
+  updateStatsUI();
 }
 
 function initializeFilters() {
@@ -367,6 +442,7 @@ trackGrid?.addEventListener("click", event => {
 const BRAND_ICONS = {
   instagram: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="10"/><circle cx="24" cy="24" r="8"/><circle cx="34.5" cy="13.8" r="2" class="icon-fill"/></svg>`,
   telegram: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M40.5 9.2 34.4 38c-.45 2.03-1.65 2.52-3.34 1.57l-9.23-6.8-4.45 4.28c-.49.49-.9.9-1.84.9l.66-9.4 17.1-15.45c.74-.66-.16-1.03-1.14-.37L10.99 26.1l-9.08-2.84c-1.98-.62-2.02-1.98.42-2.94L37.8 6.4c1.63-.6 3.06.4 2.7 2.8Z"/></svg>`,
+  tiktok: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M33.6 13.7A8.3 8.3 0 0 1 28.4 7h-5.3v23.4a4.9 4.9 0 1 1-3.5-4.7v-5.4a10.2 10.2 0 1 0 8.8 10.1V18.3a13.5 13.5 0 0 0 7.9 2.5v-5.3c-1 0-1.9-.6-2.7-1.8Z"/></svg>`,
   apple: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M31.8 8.2c1.8-2.1 1.6-4.2 1.6-4.2s-2.7.2-4.7 2.4c-1.8 2-1.8 4-1.8 4s2.8.2 4.9-2.2ZM36.2 25.5c0-5.3 4.3-7.9 4.5-8-2.5-3.7-6.4-4.2-7.8-4.2-3.3-.3-6.4 1.9-8.1 1.9-1.8 0-4.4-1.8-7.2-1.7-3.7.1-7.1 2.2-9 5.5-3.9 6.8-1 16.8 2.8 22.3 1.8 2.7 3.9 5.7 6.7 5.6 2.7-.1 3.7-1.8 7-1.8s4.2 1.8 7.1 1.7c2.9-.1 4.7-2.7 6.5-5.4 2.1-3.1 2.9-6.1 2.9-6.3-.1 0-5.4-2.1-5.4-9.6Z"/></svg>`,
   "youtube-music": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path class="icon-fill" d="m20 15 14 9-14 9z"/><circle cx="24" cy="24" r="22" class="icon-ring"/></svg>`,
   spotify: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="currentColor" stroke="none"/><path d="M12 18.5c9-2.5 18-.8 25 2.8M14 25c7.5-1.8 15-.4 21 2.7M16 31.2c5.8-1.2 11-.1 15.5 2.3" fill="none" stroke="#101114" stroke-width="3.1" stroke-linecap="round"/></svg>`,
@@ -543,6 +619,7 @@ function initializeApp() {
   initializeSnow();
   initializeGarland();
   initializeMobileMenu();
+  ensureVisitsBadge();
   trackSiteVisit();
   console.info(`[GHOSVELT] Website initialized. Tracks: ${TRACKS_DATA.length}`);
 }
