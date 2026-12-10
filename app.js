@@ -28,7 +28,7 @@ const mobileMenuToggle = $("#mobile-menu-toggle"), mobileNav = $("#mobile-nav");
 let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Supabase visitor analytics & line-by-line session logger */
+/* Supabase visitor analytics & private line-by-line session logger */
 const STATS_ENABLED = Boolean(
   SUPABASE_URL &&
   SUPABASE_ANON_KEY &&
@@ -36,8 +36,6 @@ const STATS_ENABLED = Boolean(
   !SUPABASE_URL.includes("YOUR_PROJECT") &&
   !SUPABASE_ANON_KEY.includes("YOUR_ANON")
 );
-
-const LOGS_STORAGE_KEY = "ghosvelt-session-logs";
 
 let publicStats = {
   visits: 0,
@@ -52,8 +50,10 @@ let visitorGeo = {
 
 let cachedVisitorHash = null;
 let sessionStartIso = new Date().toISOString();
+let sessionKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 let sessionSeconds = 0;
 let lastPingTimestamp = Date.now();
+let sessionActions = [];
 
 function formatDateTimeRu(isoString) {
   try {
@@ -71,53 +71,26 @@ function formatDateTimeRu(isoString) {
   }
 }
 
-function getLocalLogs() {
-  try {
-    const raw = localStorage.getItem(LOGS_STORAGE_KEY);
-    return raw ? raw.split("\n").filter(Boolean) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLocalLogs(lines) {
-  try {
-    localStorage.setItem(LOGS_STORAGE_KEY, lines.slice(-500).join("\n"));
-  } catch {}
-}
-
-function upsertCurrentSessionLog(eventNote = "Визит на сайт") {
-  const lines = getLocalLogs();
+function buildSessionLogLine(eventNote = "Визит на сайт") {
   const endIso = new Date().toISOString();
-  const line = `[Начало: ${formatDateTimeRu(sessionStartIso)} | Конец: ${formatDateTimeRu(endIso)} | Длительность: ${sessionSeconds} сек.] IP: ${visitorGeo.ip} | Страна: ${visitorGeo.country} | Город: ${visitorGeo.city} | Действие: ${eventNote}`;
-  if (lines.length && lines[lines.length - 1].includes(`Начало: ${formatDateTimeRu(sessionStartIso)}`)) {
-    lines[lines.length - 1] = line;
-  } else {
-    lines.push(line);
-  }
-  saveLocalLogs(lines);
+  const actionsText = sessionActions.length ? sessionActions.join("; ") : eventNote;
+  return `[Начало: ${formatDateTimeRu(sessionStartIso)} | Конец: ${formatDateTimeRu(endIso)} | Длительность: ${sessionSeconds} сек.] IP: ${visitorGeo.ip} | Страна: ${visitorGeo.country} | Город: ${visitorGeo.city} | Действия: ${actionsText}`;
 }
 
-function appendActionLog(actionLabel) {
-  const lines = getLocalLogs();
-  const nowStr = formatDateTimeRu(new Date().toISOString());
-  const line = `[${nowStr}] IP: ${visitorGeo.ip} | Страна: ${visitorGeo.country} | Город: ${visitorGeo.city} | Событие: ${actionLabel}`;
-  lines.push(line);
-  saveLocalLogs(lines);
-}
-
-function downloadLogsTxt() {
-  upsertCurrentSessionLog("Выгрузка файла logs.txt");
-  const content = getLocalLogs().join("\n") || "Логи посещений пока пусты.";
-  const blob = new Blob([content + "\n"], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "logs.txt";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+async function syncPrivateVisitorLog(eventNote = "Визит на сайт") {
+  if (!STATS_ENABLED || !cachedVisitorHash) return;
+  const logLine = buildSessionLogLine(eventNote);
+  await callSupabaseRpc("log_visitor_event", {
+    p_visitor_hash: cachedVisitorHash,
+    p_session_key: sessionKey,
+    p_ip: visitorGeo.ip,
+    p_country: visitorGeo.country,
+    p_city: visitorGeo.city,
+    p_session_start: sessionStartIso,
+    p_duration_seconds: sessionSeconds,
+    p_event: eventNote,
+    p_log_line: logLine
+  });
 }
 
 function getTrackStats(tag) {
@@ -218,15 +191,7 @@ function ensureVisitsBadge() {
   badge.className = "site-visits-badge";
   badge.innerHTML = `<span class="visits-dot" aria-hidden="true"></span><span>ПОСЕЩЕНИЙ САЙТА:</span> <strong id="site-visits-count">${publicStats.visits || 0}</strong>`;
 
-  const logsBtn = document.createElement("button");
-  logsBtn.type = "button";
-  logsBtn.className = "logs-download-btn";
-  logsBtn.textContent = "↓ LOGS.TXT";
-  logsBtn.title = "Скачать построчный файл логов посещений";
-  logsBtn.addEventListener("click", downloadLogsTxt);
-
   wrap.appendChild(badge);
-  wrap.appendChild(logsBtn);
   footerLegal.appendChild(wrap);
 }
 
@@ -241,27 +206,28 @@ async function loadPublicStats() {
   }
 }
 
-async function flushVisitDuration() {
+async function flushVisitDuration(eventNote = "Активен на сайте") {
   const now = Date.now();
   const elapsed = Math.round((now - lastPingTimestamp) / 1000);
-  if (elapsed < 3) return;
-  lastPingTimestamp = now;
-  const chunk = Math.min(elapsed, 300);
-  sessionSeconds += chunk;
-  upsertCurrentSessionLog("Активен на сайте");
-
-  if (!STATS_ENABLED || !cachedVisitorHash) return;
-  await callSupabaseRpc("update_visit_duration", {
-    p_visitor_hash: cachedVisitorHash,
-    p_add_seconds: chunk
-  });
+  if (elapsed >= 3) {
+    lastPingTimestamp = now;
+    const chunk = Math.min(elapsed, 300);
+    sessionSeconds += chunk;
+    if (STATS_ENABLED && cachedVisitorHash) {
+      await callSupabaseRpc("update_visit_duration", {
+        p_visitor_hash: cachedVisitorHash,
+        p_add_seconds: chunk
+      });
+    }
+  }
+  await syncPrivateVisitorLog(eventNote);
 }
 
 function startDurationTracker() {
   lastPingTimestamp = Date.now();
   setInterval(() => {
     if (document.visibilityState === "visible") {
-      flushVisitDuration();
+      flushVisitDuration("Активен на сайте");
     } else {
       lastPingTimestamp = Date.now();
     }
@@ -269,16 +235,14 @@ function startDurationTracker() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      flushVisitDuration();
-      upsertCurrentSessionLog("Сеанс приостановлен / вкладка скрыта");
+      flushVisitDuration("Вкладка скрыта / пауза");
     } else {
       lastPingTimestamp = Date.now();
     }
   });
 
   window.addEventListener("pagehide", () => {
-    flushVisitDuration();
-    upsertCurrentSessionLog("Конец сеанса (закрытие страницы)");
+    flushVisitDuration("Конец сеанса (закрытие страницы)");
   });
 }
 
@@ -286,8 +250,6 @@ async function trackSiteVisit() {
   try {
     sessionStartIso = new Date().toISOString();
     await detectVisitorGeo();
-    upsertCurrentSessionLog("Начало сеанса");
-    startDurationTracker();
 
     if (!crypto?.subtle) return;
     const hash = await getVisitorHash();
@@ -297,6 +259,8 @@ async function trackSiteVisit() {
       p_country: visitorGeo.country,
       p_city: visitorGeo.city
     });
+    await syncPrivateVisitorLog("Начало сеанса");
+    startDurationTracker();
     await loadPublicStats();
   } catch {}
 }
@@ -305,7 +269,9 @@ async function trackAction(trackId, actionType) {
   if (!trackId || !["download", "lyrics"].includes(actionType)) return;
   const trackObj = TRACKS_DATA.find(t => t.tag === trackId);
   const trackName = trackObj ? trackObj.title : trackId;
-  appendActionLog(`${actionType === "download" ? "Скачивание трека" : "Просмотр текста"}: «${trackName}»`);
+  const actionText = `${actionType === "download" ? "Скачивание" : "Текст"}: «${trackName}»`;
+  if (!sessionActions.includes(actionText)) sessionActions.push(actionText);
+  syncPrivateVisitorLog(actionText);
 
   try {
     if (!crypto?.subtle) return;
