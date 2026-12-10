@@ -51,7 +51,7 @@ function createTrackCard(track) {
       <p class="track-meta">${meta}</p>
       <div class="track-card-actions">
         <button class="track-action" type="button" data-action="lyrics" data-tag="${tag}">≡ Текст</button>
-        <button class="track-action" type="button" data-action="download" data-tag="${tag}">↓ MP3</button>
+        <button class="track-action" type="button" data-action="download" data-tag="${tag}">↓ Скачать</button>
       </div>
     </div>
   </article>`;
