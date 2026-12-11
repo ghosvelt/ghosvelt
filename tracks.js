@@ -13,8 +13,8 @@ export const SITE_CONFIG = {
     { id: "tiktok", title: "TikTok", handle: "@ghosvelt", url: "https://www.tiktok.com/@ghosvelt" }
   ],
   platforms: [
-    { id: "apple", title: "Apple Music", url: "https://music.apple.com/us/album/%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0-single/6837622491" },
-    { id: "youtube-music", title: "YouTube Music", url: "https://music.youtube.com/search?q=GHOSVELT" },
+    { id: "apple", title: "Apple Music", url: "https://music.apple.com/us/artist/ghosvelt/6816679096" },
+    { id: "youtube-music", title: "YouTube Music", url: "https://music.youtube.com/channel/UC-YgUKSeG_ycTN4rvHlJsdA" },
     { id: "spotify", title: "Spotify", url: "https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP" }
   ]
 };
