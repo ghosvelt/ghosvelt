@@ -43,7 +43,7 @@ function createTrackCard(track) {
     <div class="track-cover-wrap">
       <img class="track-cover" src="${cover}" alt="Обложка трека ${title}" loading="lazy" decoding="async">
       <div class="cover-fallback" aria-hidden="true">G</div>
-      <span class="track-type">${track.releaseType === "album" ? "ALBUM" : "SINGLE"}</span>
+      <span class="track-type">${track.releaseType === "album" ? "TRACK" : "SINGLE"}</span>
       <button class="track-play-overlay" type="button" data-action="play" data-tag="${tag}" aria-label="Воспроизвести ${title}">▶</button>
     </div>
     <div class="track-info">
