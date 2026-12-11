@@ -1755,6 +1755,8 @@ const safeURL = value => {
 
 const trackGrid = $("#track-grid"), trackCount = $("#track-count"), trackSearch = $("#track-search");
 const audio = $("#audio-player"), playerBar = $("#player-bar");
+const playerRepeat = $("#player-repeat");
+let repeatTrack = false;
 const playerTitle = $("#player-title"), playerMeta = $("#player-meta"), playerCover = $("#player-cover");
 const playerPlay = $("#player-play"), playerClose = $("#player-close");
 const playerSeek = $("#player-seek"), playerCurrent = $("#player-current"), playerDuration = $("#player-duration");
@@ -2362,6 +2364,11 @@ if (audio) {
     if (playerCurrent) playerCurrent.textContent = formatTime(audio.currentTime);
   });
   audio.addEventListener("ended", () => {
+    if (repeatTrack) {
+      audio.currentTime = 0;
+      audio.play().catch(error => console.warn("[GHOSVELT] Не удалось повторить трек", error));
+      return;
+    }
     syncTrackPlayButtons();
     const index = TRACKS_DATA.findIndex(track => track.tag === currentTrack?.tag);
     if (TRACKS_DATA[index + 1]) playTrack(TRACKS_DATA[index + 1]);
@@ -2371,6 +2378,19 @@ if (audio) {
     if (currentTrack) console.warn("[GHOSVELT]", "Ошибка загрузки аудио. Проверьте наличие MP3-файла.");
   });
 }
+
+function updateRepeatButton() {
+  if (!playerRepeat) return;
+  playerRepeat.classList.toggle("is-active", repeatTrack);
+  playerRepeat.setAttribute("aria-pressed", String(repeatTrack));
+  playerRepeat.setAttribute("aria-label", repeatTrack ? "Повтор включён" : "Повтор выключен");
+  playerRepeat.title = repeatTrack ? "Повтор включён" : "Повтор выключен";
+}
+playerRepeat?.addEventListener("click", () => {
+  repeatTrack = !repeatTrack;
+  updateRepeatButton();
+});
+updateRepeatButton();
 
 playerPlay?.addEventListener("click", togglePlayback);
 playerSeek?.addEventListener("input", () => {
@@ -2394,18 +2414,43 @@ playerClose?.addEventListener("click", () => {
   syncTrackPlayButtons();
 });
 
+let lyricsPageScrollY = 0;
+function lockPageForLyrics() {
+  if (document.body.classList.contains("lyrics-open")) return;
+  lyricsPageScrollY = window.scrollY || window.pageYOffset || 0;
+  document.body.classList.add("lyrics-open");
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${lyricsPageScrollY}px`;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+}
+function unlockPageAfterLyrics() {
+  if (!document.body.classList.contains("lyrics-open")) return;
+  document.body.classList.remove("lyrics-open");
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.width = "";
+  window.scrollTo(0, lyricsPageScrollY);
+}
 function openLyrics(track) {
   if (!track || !lyricsModal) return;
   if (lyricsTitle) lyricsTitle.textContent = track.title;
   if (lyricsMeta) lyricsMeta.textContent = track.meta;
   const text = track.lyrics || LYRICS_DATA[track.tag] || "Текст песни скоро появится";
   if (lyricsContent) lyricsContent.textContent = text;
-  if (!lyricsModal.open) lyricsModal.showModal();
+  if (!lyricsModal.open) {
+    lockPageForLyrics();
+    lyricsModal.showModal();
+  }
   if (lyricsContent) lyricsContent.scrollTop = 0;
   trackAction(track.tag, "lyrics");
 }
 function closeLyrics() { if (lyricsModal?.open) lyricsModal.close(); }
 $("#modal-close")?.addEventListener("click", closeLyrics);
+lyricsModal?.addEventListener("close", unlockPageAfterLyrics);
 lyricsModal?.addEventListener("click", event => { if (event.target === lyricsModal) closeLyrics(); });
 
 function downloadTrack(track) {

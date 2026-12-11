@@ -101,3 +101,111 @@
 @media (prefers-reduced-motion: reduce) {
   .visits-dot { animation: none; }
 }
+
+
+/* GHOSVELT update 2026-12-11: bilingual section labels */
+.social-title-wrap > .eyebrow,
+.platform-heading > .eyebrow {
+  color: var(--muted);
+  letter-spacing: .28em;
+}
+
+/* Keep track action text and its counter on a single line on narrow phones. */
+.track-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+.track-action {
+  min-width: 0;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+.track-action > span:first-child {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.track-action .action-count { flex: 0 0 auto; }
+@media (max-width: 390px) {
+  .track-card-actions { gap: 5px; }
+  .track-action { padding-inline: 4px; gap: 4px; font-size: 8px; }
+}
+
+/* Lyrics dialog: lock the page; only the lyric text area scrolls. */
+.lyrics-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(650px, calc(100% - 30px));
+  max-width: none;
+  max-height: min(85dvh, 850px);
+  overflow: hidden;
+}
+.lyrics-modal[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(85dvh, 850px);
+  min-height: 0;
+  overflow: hidden;
+}
+.lyrics-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(48dvh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
+body.lyrics-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* Player repeat control */
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.player-repeat {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gray);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.player-repeat.is-active {
+  color: #fff;
+  border-color: var(--red);
+  background: rgba(229,25,55,.16);
+  box-shadow: 0 0 14px rgba(229,25,55,.2);
+}
+@media (max-width: 700px) {
+  .player-controls { gap: 6px; }
+  .player-repeat { width: 29px; height: 29px; font-size: 18px; }
+  .modal-inner { padding: 26px 18px; }
+  .lyrics-content { max-height: 48dvh; }
+}
