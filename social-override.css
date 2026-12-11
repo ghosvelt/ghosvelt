@@ -1,0 +1,138 @@
+/* GHOSVELT — чистые стили: 3 соцсети в ряд, счётчики и красивая плашка посещений в Hero */
+.brand-tiktok { color: #ff4d6d; }
+
+.social-grid {
+  width: min(100%, 720px);
+  margin: 26px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px;
+  justify-content: center;
+}
+
+.social-card,
+.social-card:first-child,
+.social-card:last-child {
+  grid-column: auto !important;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .social-grid {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px;
+    margin-top: 20px;
+  }
+}
+
+/* Счётчики на кнопках треков */
+.track-action {
+  gap: 6px;
+}
+
+.action-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: var(--transition);
+}
+
+.track-action:hover .action-count {
+  background: var(--red);
+  color: #fff;
+}
+
+/* Плашка посещений в Hero-блоке (под метаданными) */
+.hero-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.footer-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.site-visits-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid rgba(229, 25, 55, 0.35);
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(229, 25, 55, 0.12), rgba(255, 255, 255, 0.03));
+  box-shadow: 0 4px 20px rgba(229, 25, 55, 0.12);
+  color: #d4d4d8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.site-visits-badge strong {
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.visits-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red), 0 0 18px rgba(229, 25, 55, 0.7);
+  animation: pulseVisitDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseVisitDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.65; }
+}
+
+/* Защита от перекрытия контента нижним аудиоплеером */
+body.has-player .footer {
+  padding-bottom: 84px;
+}
+
+body.has-player .back-to-top {
+  margin-bottom: 10px;
+}
+
+@media (max-width: 700px) {
+  .hero-stats-row {
+    margin-top: 14px;
+  }
+  .site-visits-badge {
+    padding: 7px 13px;
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+  .site-visits-badge strong {
+    font-size: 10px;
+  }
+  body.has-player .footer {
+    padding-bottom: 106px;
+  }
+}

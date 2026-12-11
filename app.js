@@ -215,7 +215,8 @@ async function callSupabaseRpc(fnName, payload = {}) {
       keepalive: true
     });
     if (!response.ok) return null;
-    return await response.json();
+    const text = await response.text();
+    return text ? JSON.parse(text) : true;
   } catch {
     return null;
   }
@@ -237,19 +238,32 @@ function updateStatsUI() {
 }
 
 function ensureVisitsBadge() {
-  const footerLegal = $(".footer-legal") || $(".footer-inner");
-  if (!footerLegal || $("#site-visits-badge")) return;
-
-  const wrap = document.createElement("div");
-  wrap.className = "footer-stats-row";
+  if ($("#site-visits-badge")) return;
 
   const badge = document.createElement("div");
   badge.id = "site-visits-badge";
   badge.className = "site-visits-badge";
+  badge.setAttribute("aria-label", "Счётчик посещений сайта");
   badge.innerHTML = `<span class="visits-dot" aria-hidden="true"></span><span>ПОСЕЩЕНИЙ САЙТА:</span> <strong id="site-visits-count">${publicStats.visits || 0}</strong>`;
 
-  wrap.appendChild(badge);
-  footerLegal.appendChild(wrap);
+  // Размещаем плашку в Hero-блоке сразу под метаданными (или в .hero-content)
+  const heroMeta = $(".hero-meta");
+  const heroContent = $(".hero-content");
+  if (heroMeta && heroContent) {
+    const wrap = document.createElement("div");
+    wrap.className = "hero-stats-row";
+    wrap.appendChild(badge);
+    heroMeta.insertAdjacentElement("afterend", wrap);
+    return;
+  }
+
+  const footerLegal = $(".footer-legal") || $(".footer-inner");
+  if (footerLegal) {
+    const wrap = document.createElement("div");
+    wrap.className = "footer-stats-row";
+    wrap.appendChild(badge);
+    footerLegal.appendChild(wrap);
+  }
 }
 
 async function loadPublicStats() {
@@ -431,6 +445,7 @@ function createAlbumCard(album) {
 }
 
 function renderTracks() {
+  if (!trackGrid) return;
   const query = (trackSearch?.value || "").trim().toLocaleLowerCase("ru");
 
   if (activeFilter === "albums") {
@@ -448,7 +463,7 @@ function renderTracks() {
   const filtered = TRACKS_DATA.filter(track => {
     const typeMatch = activeFilter === "all" ||
       (activeFilter === "single" && track.releaseType === "single") ||
-      (activeFilter === "album-tracks" && track.releaseType === "album" && track.meta.includes(`«${selectedAlbumTitle}»`));
+      (activeFilter === "album-tracks" && track.releaseType === "album" && (track.albumTitle === selectedAlbumTitle || track.meta.includes(`«${selectedAlbumTitle}»`)));
     const queryMatch = track.title.toLocaleLowerCase("ru").includes(query) || track.meta.toLocaleLowerCase("ru").includes(query);
     return typeMatch && queryMatch;
   });
@@ -485,11 +500,12 @@ function initializeFilters() {
 }
 
 function formatTime(seconds) {
-  if (!Number.isFinite(seconds)) return "0:00";
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
 function updatePlayerCover(track) {
+  if (!playerCover) return;
   playerCover.innerHTML = "<span>G</span>";
   const image = new Image();
   image.alt = "";
@@ -500,6 +516,7 @@ function updatePlayerCover(track) {
 }
 
 async function playTrack(track) {
+  if (!audio || !playerBar) return;
   if (!track?.audioUrl) return console.warn("[GHOSVELT]", "Аудиофайл пока не добавлен");
   if (currentTrack?.tag === track.tag) {
     if (audio.paused) {
@@ -510,13 +527,14 @@ async function playTrack(track) {
   currentTrack = track;
   audio.pause();
   audio.src = track.audioUrl;
-  playerTitle.textContent = track.title;
-  playerMeta.textContent = track.meta;
+  if (playerTitle) playerTitle.textContent = track.title;
+  if (playerMeta) playerMeta.textContent = track.meta;
   updatePlayerCover(track);
   playerBar.hidden = false;
-  playerSeek.value = 0;
-  playerCurrent.textContent = "0:00";
-  playerDuration.textContent = "0:00";
+  document.body.classList.add("has-player");
+  if (playerSeek) playerSeek.value = 0;
+  if (playerCurrent) playerCurrent.textContent = "0:00";
+  if (playerDuration) playerDuration.textContent = "0:00";
   try { await audio.play(); }
   catch (error) {
     if (error.name === "NotAllowedError") console.warn("[GHOSVELT]", "Нажмите кнопку воспроизведения ещё раз");
@@ -525,14 +543,14 @@ async function playTrack(track) {
 }
 
 function togglePlayback() {
-  if (!currentTrack) return;
+  if (!currentTrack || !audio) return;
   if (audio.paused) audio.play().catch(() => console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио."));
   else audio.pause();
 }
 
 function syncTrackPlayButtons() {
   if (!trackGrid) return;
-  const isPlaying = Boolean(currentTrack && !audio.paused && !audio.ended);
+  const isPlaying = Boolean(currentTrack && audio && !audio.paused && !audio.ended);
   $$('.track-play-overlay', trackGrid).forEach(button => {
     const active = isPlaying && button.dataset.tag === currentTrack.tag;
     button.textContent = active ? "Ⅱ" : "▶";
@@ -542,54 +560,72 @@ function syncTrackPlayButtons() {
   });
 }
 
-audio.addEventListener("play", () => {
-  playerPlay.textContent = "Ⅱ";
-  playerPlay.setAttribute("aria-label", "Приостановить воспроизведение");
-  syncTrackPlayButtons();
-});
-audio.addEventListener("pause", () => {
-  playerPlay.textContent = "▶";
-  playerPlay.setAttribute("aria-label", "Воспроизвести");
-  syncTrackPlayButtons();
-});
-audio.addEventListener("loadedmetadata", () => { playerDuration.textContent = formatTime(audio.duration); });
-audio.addEventListener("timeupdate", () => {
-  if (!isSeeking) playerSeek.value = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
-  playerCurrent.textContent = formatTime(audio.currentTime);
-});
-audio.addEventListener("ended", () => {
-  syncTrackPlayButtons();
-  const index = TRACKS_DATA.findIndex(track => track.tag === currentTrack?.tag);
-  if (TRACKS_DATA[index + 1]) playTrack(TRACKS_DATA[index + 1]);
-  else audio.currentTime = 0;
-});
-audio.addEventListener("error", () => { if (currentTrack) console.warn("[GHOSVELT]", "Ошибка загрузки аудио. Проверьте наличие MP3-файла."); });
-playerPlay.addEventListener("click", togglePlayback);
-playerSeek.addEventListener("input", () => {
+if (audio) {
+  audio.addEventListener("play", () => {
+    if (playerPlay) {
+      playerPlay.textContent = "Ⅱ";
+      playerPlay.setAttribute("aria-label", "Приостановить воспроизведение");
+    }
+    syncTrackPlayButtons();
+  });
+  audio.addEventListener("pause", () => {
+    if (playerPlay) {
+      playerPlay.textContent = "▶";
+      playerPlay.setAttribute("aria-label", "Воспроизвести");
+    }
+    syncTrackPlayButtons();
+  });
+  audio.addEventListener("loadedmetadata", () => {
+    if (playerDuration) playerDuration.textContent = formatTime(audio.duration);
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (!isSeeking && playerSeek) playerSeek.value = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
+    if (playerCurrent) playerCurrent.textContent = formatTime(audio.currentTime);
+  });
+  audio.addEventListener("ended", () => {
+    syncTrackPlayButtons();
+    const index = TRACKS_DATA.findIndex(track => track.tag === currentTrack?.tag);
+    if (TRACKS_DATA[index + 1]) playTrack(TRACKS_DATA[index + 1]);
+    else audio.currentTime = 0;
+  });
+  audio.addEventListener("error", () => {
+    if (currentTrack) console.warn("[GHOSVELT]", "Ошибка загрузки аудио. Проверьте наличие MP3-файла.");
+  });
+}
+
+playerPlay?.addEventListener("click", togglePlayback);
+playerSeek?.addEventListener("input", () => {
   isSeeking = true;
-  if (audio.duration) playerCurrent.textContent = formatTime(Number(playerSeek.value) / 100 * audio.duration);
+  if (audio?.duration && playerCurrent) playerCurrent.textContent = formatTime(Number(playerSeek.value) / 100 * audio.duration);
 });
-playerSeek.addEventListener("change", () => {
-  if (audio.duration) audio.currentTime = Number(playerSeek.value) / 100 * audio.duration;
+playerSeek?.addEventListener("change", () => {
+  if (audio?.duration && playerSeek) audio.currentTime = Number(playerSeek.value) / 100 * audio.duration;
   isSeeking = false;
 });
-playerSeek.addEventListener("blur", () => { isSeeking = false; });
-playerClose.addEventListener("click", () => {
-  audio.pause(); audio.removeAttribute("src"); audio.load(); currentTrack = null; playerBar.hidden = true;
+playerSeek?.addEventListener("blur", () => { isSeeking = false; });
+playerClose?.addEventListener("click", () => {
+  if (audio) {
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  currentTrack = null;
+  if (playerBar) playerBar.hidden = true;
+  document.body.classList.remove("has-player");
   syncTrackPlayButtons();
 });
 
 function openLyrics(track) {
-  if (!track) return;
-  lyricsTitle.textContent = track.title;
-  lyricsMeta.textContent = track.meta;
+  if (!track || !lyricsModal) return;
+  if (lyricsTitle) lyricsTitle.textContent = track.title;
+  if (lyricsMeta) lyricsMeta.textContent = track.meta;
   const text = track.lyrics || LYRICS_DATA[track.tag] || "Текст песни скоро появится";
-  lyricsContent.textContent = text;
+  if (lyricsContent) lyricsContent.textContent = text;
   if (!lyricsModal.open) lyricsModal.showModal();
-  lyricsContent.scrollTop = 0;
+  if (lyricsContent) lyricsContent.scrollTop = 0;
   trackAction(track.tag, "lyrics");
 }
-function closeLyrics() { if (lyricsModal.open) lyricsModal.close(); }
+function closeLyrics() { if (lyricsModal?.open) lyricsModal.close(); }
 $("#modal-close")?.addEventListener("click", closeLyrics);
 lyricsModal?.addEventListener("click", event => { if (event.target === lyricsModal) closeLyrics(); });
 
