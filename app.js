@@ -28,7 +28,7 @@ const mobileMenuToggle = $("#mobile-menu-toggle"), mobileNav = $("#mobile-nav");
 let activeFilter = "all", selectedAlbumTitle = null, currentTrack = null, isSeeking = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Supabase visitor analytics & private line-by-line session logger */
+/* Supabase visitor analytics & separate visit/action loggers */
 const STATS_ENABLED = Boolean(
   SUPABASE_URL &&
   SUPABASE_ANON_KEY &&
@@ -48,12 +48,48 @@ let visitorGeo = {
   city: "не определён"
 };
 
+let visitorDevice = "не определено";
 let cachedVisitorHash = null;
 let sessionStartIso = new Date().toISOString();
 let sessionKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 let sessionSeconds = 0;
 let lastPingTimestamp = Date.now();
-let sessionActions = [];
+
+function detectVisitorDevice() {
+  try {
+    const ua = navigator.userAgent || "";
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+    const type = /iPad|Tablet/i.test(ua) ? "Планшет" : (isMobile ? "Телефон" : "ПК / Ноутбук");
+
+    let os = "Неизвестная ОС";
+    if (/iPhone/.test(ua)) os = "iPhone (iOS)";
+    else if (/iPad/.test(ua)) os = "iPad (iPadOS)";
+    else if (/Android/.test(ua)) {
+      const match = ua.match(/Android\s([0-9.]+)(?:;\s([^;)]+))?/);
+      const ver = match?.[1] ? ` ${match[1]}` : "";
+      const model = match?.[2] && !/wv|Build/i.test(match[2]) ? ` (${match[2].trim()})` : "";
+      os = `Android${ver}${model}`;
+    } else if (/Windows NT 10\.0/.test(ua)) os = "Windows 10/11";
+    else if (/Windows/.test(ua)) os = "Windows";
+    else if (/Mac OS X/.test(ua)) os = "macOS";
+    else if (/Linux/.test(ua)) os = "Linux";
+
+    let browser = "Браузер";
+    if (/Telegram/i.test(ua)) browser = "Telegram WebView";
+    else if (/Instagram/i.test(ua)) browser = "Instagram Browser";
+    else if (/TikTok/i.test(ua)) browser = "TikTok Browser";
+    else if (/Edg\//.test(ua)) browser = "Edge";
+    else if (/OPR\/|Opera/.test(ua)) browser = "Opera";
+    else if (/YaBrowser/.test(ua)) browser = "Яндекс Браузер";
+    else if (/Chrome\//.test(ua) && !/Edg\//.test(ua)) browser = "Chrome";
+    else if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) browser = "Safari";
+    else if (/Firefox\//.test(ua)) browser = "Firefox";
+
+    return `${type} • ${os} • ${browser}`;
+  } catch {
+    return "не определено";
+  }
+}
 
 function formatDateTimeRu(isoString) {
   try {
@@ -71,24 +107,45 @@ function formatDateTimeRu(isoString) {
   }
 }
 
-function buildSessionLogLine(eventNote = "Визит на сайт") {
+function buildVisitLogLine() {
   const endIso = new Date().toISOString();
-  const actionsText = sessionActions.length ? sessionActions.join("; ") : eventNote;
-  return `[Начало: ${formatDateTimeRu(sessionStartIso)} | Конец: ${formatDateTimeRu(endIso)} | Длительность: ${sessionSeconds} сек.] IP: ${visitorGeo.ip} | Страна: ${visitorGeo.country} | Город: ${visitorGeo.city} | Действия: ${actionsText}`;
+  return `[Начало: ${formatDateTimeRu(sessionStartIso)} | Конец: ${formatDateTimeRu(endIso)} | Длительность: ${sessionSeconds} сек.] IP: ${visitorGeo.ip} | Страна: ${visitorGeo.country} | Город: ${visitorGeo.city} | Устройство: ${visitorDevice}`;
 }
 
-async function syncPrivateVisitorLog(eventNote = "Визит на сайт") {
+function buildActionLogLine(actionLabel, trackTitle) {
+  const nowIso = new Date().toISOString();
+  return `[Время: ${formatDateTimeRu(nowIso)}] Действие: ${actionLabel} «${trackTitle}» | IP: ${visitorGeo.ip} | Страна: ${visitorGeo.country} | Город: ${visitorGeo.city} | Устройство: ${visitorDevice}`;
+}
+
+async function syncVisitLog() {
   if (!STATS_ENABLED || !cachedVisitorHash) return;
-  const logLine = buildSessionLogLine(eventNote);
-  await callSupabaseRpc("log_visitor_event", {
-    p_visitor_hash: cachedVisitorHash,
+  const logLine = buildVisitLogLine();
+  await callSupabaseRpc("log_visit_entry", {
     p_session_key: sessionKey,
+    p_visitor_hash: cachedVisitorHash,
     p_ip: visitorGeo.ip,
     p_country: visitorGeo.country,
     p_city: visitorGeo.city,
+    p_device: visitorDevice,
     p_session_start: sessionStartIso,
     p_duration_seconds: sessionSeconds,
-    p_event: eventNote,
+    p_log_line: logLine
+  });
+}
+
+async function syncActionLog(actionType, trackTitle) {
+  if (!STATS_ENABLED || !cachedVisitorHash) return;
+  const actionLabel = actionType === "download" ? "Скачивание трека" : "Просмотр текста";
+  const logLine = buildActionLogLine(actionLabel, trackTitle);
+  await callSupabaseRpc("log_action_entry", {
+    p_session_key: sessionKey,
+    p_visitor_hash: cachedVisitorHash,
+    p_action_type: actionType,
+    p_track_title: trackTitle,
+    p_ip: visitorGeo.ip,
+    p_country: visitorGeo.country,
+    p_city: visitorGeo.city,
+    p_device: visitorDevice,
     p_log_line: logLine
   });
 }
@@ -206,7 +263,7 @@ async function loadPublicStats() {
   }
 }
 
-async function flushVisitDuration(eventNote = "Активен на сайте") {
+async function flushVisitDuration() {
   const now = Date.now();
   const elapsed = Math.round((now - lastPingTimestamp) / 1000);
   if (elapsed >= 3) {
@@ -220,14 +277,14 @@ async function flushVisitDuration(eventNote = "Активен на сайте") 
       });
     }
   }
-  await syncPrivateVisitorLog(eventNote);
+  await syncVisitLog();
 }
 
 function startDurationTracker() {
   lastPingTimestamp = Date.now();
   setInterval(() => {
     if (document.visibilityState === "visible") {
-      flushVisitDuration("Активен на сайте");
+      flushVisitDuration();
     } else {
       lastPingTimestamp = Date.now();
     }
@@ -235,20 +292,21 @@ function startDurationTracker() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      flushVisitDuration("Вкладка скрыта / пауза");
+      flushVisitDuration();
     } else {
       lastPingTimestamp = Date.now();
     }
   });
 
   window.addEventListener("pagehide", () => {
-    flushVisitDuration("Конец сеанса (закрытие страницы)");
+    flushVisitDuration();
   });
 }
 
 async function trackSiteVisit() {
   try {
     sessionStartIso = new Date().toISOString();
+    visitorDevice = detectVisitorDevice();
     await detectVisitorGeo();
 
     if (!crypto?.subtle) return;
@@ -257,9 +315,10 @@ async function trackSiteVisit() {
       p_visitor_hash: hash,
       p_ip: visitorGeo.ip,
       p_country: visitorGeo.country,
-      p_city: visitorGeo.city
+      p_city: visitorGeo.city,
+      p_device: visitorDevice
     });
-    await syncPrivateVisitorLog("Начало сеанса");
+    await syncVisitLog();
     startDurationTracker();
     await loadPublicStats();
   } catch {}
@@ -269,20 +328,20 @@ async function trackAction(trackId, actionType) {
   if (!trackId || !["download", "lyrics"].includes(actionType)) return;
   const trackObj = TRACKS_DATA.find(t => t.tag === trackId);
   const trackName = trackObj ? trackObj.title : trackId;
-  const actionText = `${actionType === "download" ? "Скачивание" : "Текст"}: «${trackName}»`;
-  if (!sessionActions.includes(actionText)) sessionActions.push(actionText);
-  syncPrivateVisitorLog(actionText);
 
   try {
     if (!crypto?.subtle) return;
     const hash = await getVisitorHash();
+    await syncActionLog(actionType, trackName);
+
     const inserted = await callSupabaseRpc("record_track_action", {
       p_track_id: trackId,
       p_action_type: actionType,
       p_visitor_hash: hash,
       p_ip: visitorGeo.ip,
       p_country: visitorGeo.country,
-      p_city: visitorGeo.city
+      p_city: visitorGeo.city,
+      p_device: visitorDevice
     });
     if (inserted === true) {
       if (!publicStats.tracks[trackId]) {
