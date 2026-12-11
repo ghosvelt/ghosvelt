@@ -2,21 +2,20 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>GHOSVELT | Официальный сайт</title>
-  <meta name="description" content="Официальный сайт GHOSVELT: рэп, хип-хоп, синглы, альбом «Семь кругов», музыка и тексты песен.">
+  <meta name="description" content="GHOSVELT это музыка, слова, звук, синглы, альбомы и тексты песен">
   <meta name="theme-color" content="#070709">
   <meta name="author" content="GHOSVELT">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GHOSVELT | Официальный сайт">
-  <meta property="og:description" content="Музыка, характер и настоящие истории, перенесённые на биты.">
+  <meta property="og:description" content="Музыка, характер, настоящие истории которые были перенесены на биты">
   <meta property="og:image" content="covers/sem-krugov.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="social-override.css">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script type="application/ld+json">
   {
@@ -33,7 +32,7 @@
     ]
   }
   </script>
-  <script defer src="app.js?v=20261211-2"></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Открыть содержимое</a>
@@ -61,7 +60,7 @@
         <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда: ВЫКЛ">
           <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
         </button>
-        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
     <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
@@ -73,13 +72,10 @@
     <section class="hero" id="about">
       <div class="hero-glow"></div>
       <div class="container hero-content">
-        <div class="edition-badge"><span class="badge-dot"></span><span id="edition-label">НОВОГОДНЕЕ ИЗДАНИЕ</span></div>
+        <div class="edition-badge"><span class="badge-dot"></span> HAPPY HOLIDAYS</div>
         <p class="eyebrow">Независимый музыкальный артист</p>
         <h1 class="hero-title">GHOSVELT<span class="accent">.</span></h1>
         <p class="hero-description" id="hero-description">с бескомпромиссным звуком и прямой лирикой. В эпоху пластиковой музыки этот исполнитель держит марку живых эмоций и суровой подачи. Здесь не привыкли ходить вокруг да около и подстраиваться под тренды. Это звук, в котором чувствуется настоящий вес, и тексты, за которыми стоит реальный жизненный опыт. Без цензуры, без чужих правил, на своих условиях</p>
-        <div class="hero-meta" aria-label="Информация об артисте">
-          <span>GHOSVELT</span><span class="meta-separator" aria-hidden="true"></span><span>RAP • HIP-HOP</span><span class="meta-separator" aria-hidden="true"></span><span id="hero-year">2026</span>
-        </div>
         <div class="platform-divider hero-divider" aria-hidden="true"></div>
       </div>
       <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">↓</span></div>
@@ -88,81 +84,18 @@
     <section class="music-section section" id="music">
       <div class="container">
         <div class="section-heading">
-          <div><p class="eyebrow">ДИСКОГРАФИЯ</p><h2>ВСЕ <span class="accent">РЕЛИЗЫ</span></h2></div>
-          <div class="track-count"><span id="track-count">16</span><span id="track-count-label">ТРЕКОВ</span></div>
+          <div><p class="eyebrow">THE DISCOGRAPHY</p><h2>ВСЕ <span class="accent">РЕЛИЗЫ</span></h2></div>
+          <div class="track-count"><span id="track-count">10</span><span id="track-count-label">RELEASES</span></div>
         </div>
         <div class="catalog-toolbar">
           <div class="filter-group" role="group" aria-label="Фильтр музыки">
-            <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">ВСЕ</button>
-            <button class="filter-btn" data-filter="single" type="button" aria-pressed="false">СИНГЛЫ</button>
-            <button class="filter-btn" data-filter="albums" type="button" aria-pressed="false">АЛЬБОМЫ</button>
+            <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">ALL</button>
+            <button class="filter-btn" data-filter="single" type="button" aria-pressed="false">SINGLE</button>
+            <button class="filter-btn" data-filter="albums" type="button" aria-pressed="false">ALBUMS</button>
           </div>
           <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" id="track-search" placeholder="Найти трек или альбом..." aria-label="Поиск по названию трека или альбома"></label>
         </div>
-        <div class="track-grid" id="track-grid"><article class="track-card" data-track-tag="ukraina">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/ukraina.jpg" alt="Обложка трека Україна" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="ukraina" aria-label="Воспроизвести Україна">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Україна</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="ukraina"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="ukraina"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="krivorozhanin">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/krivorozhanin.jpg" alt="Обложка трека Криворожанин" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="krivorozhanin" aria-label="Воспроизвести Криворожанин">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Криворожанин</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="krivorozhanin"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="krivorozhanin"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="kiev-eto-ukraina">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/kiev-eto-ukraina.jpg" alt="Обложка трека Киев это Украина" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="kiev-eto-ukraina" aria-label="Воспроизвести Киев это Украина">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Киев это Украина</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="kiev-eto-ukraina"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="kiev-eto-ukraina"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="krivoy-rog">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/krivoy-rog.jpg" alt="Обложка трека Кривой Рог" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="krivoy-rog" aria-label="Воспроизвести Кривой Рог">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Кривой Рог</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="krivoy-rog"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="krivoy-rog"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="za-svoih-do-kontsa">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/za-svoih-do-kontsa.jpg" alt="Обложка трека За своих до конца" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="za-svoih-do-kontsa" aria-label="Воспроизвести За своих до конца">▶</button></div>
-  <div class="track-info"><h3 class="track-title">За своих до конца</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="za-svoih-do-kontsa"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="za-svoih-do-kontsa"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="ne-podhodi">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/ne-podhodi.jpg" alt="Обложка трека Не подходи" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="ne-podhodi" aria-label="Воспроизвести Не подходи">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Не подходи</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="ne-podhodi"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="ne-podhodi"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="ty-moy-dom">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/ty-moy-dom.jpg" alt="Обложка трека Ты мой дом" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="ty-moy-dom" aria-label="Воспроизвести Ты мой дом">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Ты мой дом</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="ty-moy-dom"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="ty-moy-dom"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="vse-eshche-zdes">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/vse-eshche-zdes.jpg" alt="Обложка трека Всё ещё здесь" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="vse-eshche-zdes" aria-label="Воспроизвести Всё ещё здесь">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Всё ещё здесь</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="vse-eshche-zdes"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="vse-eshche-zdes"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="bratya">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/bratya.jpg" alt="Обложка трека Братья" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">SINGLE</span><button class="track-play-overlay" type="button" data-action="play" data-tag="bratya" aria-label="Воспроизвести Братья">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Братья</h3><p class="track-meta">Single • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="bratya"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="bratya"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="dver-nomer-4">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Дверь номер 4" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="dver-nomer-4" aria-label="Воспроизвести Дверь номер 4">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Дверь номер 4</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="dver-nomer-4"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="dver-nomer-4"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="lichnost">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Личность" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="lichnost" aria-label="Воспроизвести Личность">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Личность</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="lichnost"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="lichnost"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="moya-galaktika">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Моя галактика" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="moya-galaktika" aria-label="Воспроизвести Моя галактика">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Моя галактика</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="moya-galaktika"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="moya-galaktika"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="napoleon-bonapart">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Наполеон Бонапарт" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="napoleon-bonapart" aria-label="Воспроизвести Наполеон Бонапарт">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Наполеон Бонапарт</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="napoleon-bonapart"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="napoleon-bonapart"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="tsiferblat">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Циферблат" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="tsiferblat" aria-label="Воспроизвести Циферблат">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Циферблат</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="tsiferblat"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="tsiferblat"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="devochka-krivorozhanka">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Девочка Криворожанка" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="devochka-krivorozhanka" aria-label="Воспроизвести Девочка Криворожанка">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Девочка Криворожанка</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="devochka-krivorozhanka"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="devochka-krivorozhanka"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article>
-<article class="track-card" data-track-tag="zhrebiy-broshen">
-  <div class="track-cover-wrap"><img class="track-cover" src="covers/sem-krugov.jpg" alt="Обложка трека Жребий брошен" loading="lazy" decoding="async"><div class="cover-fallback" aria-hidden="true">G</div><span class="track-type">TRACK</span><button class="track-play-overlay" type="button" data-action="play" data-tag="zhrebiy-broshen" aria-label="Воспроизвести Жребий брошен">▶</button></div>
-  <div class="track-info"><h3 class="track-title">Жребий брошен</h3><p class="track-meta">Альбом «Семь кругов» • 2026</p><div class="track-card-actions"><button class="track-action" type="button" data-action="lyrics" data-tag="zhrebiy-broshen"><span>≡ Текст</span><span class="action-count" data-stat="lyrics">0</span></button><button class="track-action" type="button" data-action="download" data-tag="zhrebiy-broshen"><span>↓ Скачать</span><span class="action-count" data-stat="download">0</span></button></div></div>
-</article></div>
+        <div class="track-grid" id="track-grid"><div class="loading-state">ЗАГРУЗКА...</div></div>
       </div>
     </section>
 
@@ -175,13 +108,13 @@
             <h2>СОЦИАЛЬНЫЕ <span class="accent">СЕТИ</span></h2>
           </div>
         </div>
-        <div class="social-grid" id="social-grid"><a class="social-card" href="https://www.instagram.com/ghosvelt/" target="_blank" rel="noopener noreferrer"><span class="brand-icon">I</span><span class="social-card-copy"><strong>Instagram</strong><small>@ghosvelt</small></span><span class="social-arrow" aria-hidden="true">↗</span></a><a class="social-card" href="https://t.me/ghosvelt" target="_blank" rel="noopener noreferrer"><span class="brand-icon">T</span><span class="social-card-copy"><strong>Telegram</strong><small>@ghosvelt</small></span><span class="social-arrow" aria-hidden="true">↗</span></a><a class="social-card" href="https://www.tiktok.com/@ghosvelt" target="_blank" rel="noopener noreferrer"><span class="brand-icon">T</span><span class="social-card-copy"><strong>TikTok</strong><small>@ghosvelt</small></span><span class="social-arrow" aria-hidden="true">↗</span></a></div>
+        <div class="social-grid" id="social-grid"></div>
         <div class="platform-divider" aria-hidden="true"></div>
         <div class="platform-heading">
           <p class="eyebrow">LISTEN EVERYWHERE</p>
           <h3>МУЗЫКАЛЬНЫЕ <span class="accent">ПЛОЩАДКИ</span></h3>
         </div>
-        <div class="platform-grid" id="platform-grid" aria-label="Музыкальные платформы"><a class="platform-link" href="https://music.apple.com/us/album/%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0-single/6837622491" target="_blank" rel="noopener noreferrer"><span class="platform-icon">♪</span><span>Apple Music</span><i aria-hidden="true">↗</i></a><a class="platform-link" href="https://music.youtube.com/search?q=GHOSVELT" target="_blank" rel="noopener noreferrer"><span class="platform-icon">♪</span><span>YouTube Music</span><i aria-hidden="true">↗</i></a><a class="platform-link" href="https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP" target="_blank" rel="noopener noreferrer"><span class="platform-icon">♪</span><span>Spotify</span><i aria-hidden="true">↗</i></a></div>
+        <div class="platform-grid" id="platform-grid" aria-label="Музыкальные платформы"></div>
       </div>
     </section>
   </main>
@@ -202,10 +135,7 @@
         <div class="player-cover" id="player-cover"><span>G</span></div>
         <div class="player-track-info"><strong id="player-title">Название трека</strong><span id="player-meta">GHOSVELT</span></div>
       </div>
-      <div class="player-controls">
-        <button class="player-repeat" id="player-repeat" type="button" aria-label="Повтор выключен" aria-pressed="false" title="Повтор выключен">↻</button>
-        <button class="player-play" id="player-play" type="button" aria-label="Воспроизвести">▶</button>
-      </div>
+      <div class="player-controls"><button class="player-play" id="player-play" type="button" aria-label="Воспроизвести">▶</button></div>
       <div class="player-progress">
         <span id="player-current">0:00</span>
         <input type="range" id="player-seek" min="0" max="100" value="0" step="0.1" aria-label="Позиция воспроизведения">
@@ -215,7 +145,7 @@
     </div>
   </div>
 
-  <dialog class="lyrics-modal" id="lyrics-modal" aria-labelledby="lyrics-title">
+  <dialog class="lyrics-modal" id="lyrics-modal">
     <div class="modal-inner">
       <button class="modal-close" id="modal-close" type="button" aria-label="Закрыть">×</button>
       <p class="eyebrow">GHOSVELT / LYRICS</p>
@@ -225,6 +155,6 @@
       <div class="modal-footer"><span>© GHOSVELT</span><span>ALL RIGHTS RESERVED</span></div>
     </div>
   </dialog>
-  <audio id="audio-player" preload="metadata" playsinline></audio>
+  <audio id="audio-player" preload="metadata"></audio>
 </body>
 </html>
