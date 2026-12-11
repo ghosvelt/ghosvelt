@@ -871,3 +871,33 @@ main, .music-section, .social-section, .footer { background: transparent !import
   background: var(--red);
   box-shadow: 0 0 8px var(--red);
 }
+
+
+/* Финальные общие исправления: адаптивность, доступность и безопасные отступы. */
+html { min-width: 320px; }
+body { overflow-x: clip; }
+.container, .track-grid, .social-grid, .platform-grid { min-width: 0; }
+.hero-description, .track-title, .track-meta { overflow-wrap: anywhere; }
+.hero-meta { flex-wrap: wrap; row-gap: 8px; }
+.player-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+body.has-player .footer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.player-inner, .player-track-info, .player-progress { min-width: 0; }
+.player-progress input { min-width: 0; }
+.track-card-actions { min-width: 0; }
+.track-action { overflow: hidden; white-space: nowrap; }
+@media (max-width: 700px) {
+  .player-bar { padding-top: 9px; padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px)); }
+  body.has-player .footer { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+  .hero-meta { justify-content: center; }
+}
+@media (max-width: 340px) {
+  .track-card-actions { gap: 4px; }
+  .track-action { padding-inline: 3px; font-size: 7px; }
+  .action-count { min-width: 16px; padding-inline: 3px; }
+  .player-inner { gap: 7px; }
+}
+
+@media (max-width: 370px) {
+  .track-card-actions { flex-direction: column; align-items: stretch; }
+  .track-action { width: 100%; justify-content: space-between; min-height: 32px; padding-inline: 8px; font-size: 8px; }
+}

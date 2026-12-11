@@ -2,20 +2,21 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>GHOSVELT | Официальный сайт</title>
-  <meta name="description" content="GHOSVELT это музыка, слова, звук, синглы, альбомы и тексты песен">
+  <meta name="description" content="Официальный сайт GHOSVELT: рэп, хип-хоп, синглы, альбом «Семь кругов», музыка и тексты песен.">
   <meta name="theme-color" content="#070709">
   <meta name="author" content="GHOSVELT">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GHOSVELT | Официальный сайт">
-  <meta property="og:description" content="Музыка, характер, настоящие истории которые были перенесены на биты">
+  <meta property="og:description" content="Музыка, характер и настоящие истории, перенесённые на биты.">
   <meta property="og:image" content="covers/sem-krugov.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="social-override.css">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script type="application/ld+json">
   {
@@ -60,7 +61,7 @@
         <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда: ВЫКЛ">
           <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
         </button>
-        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button>
       </div>
     </div>
     <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
@@ -72,10 +73,13 @@
     <section class="hero" id="about">
       <div class="hero-glow"></div>
       <div class="container hero-content">
-        <div class="edition-badge"><span class="badge-dot"></span> HAPPY HOLIDAYS</div>
+        <div class="edition-badge"><span class="badge-dot"></span><span id="edition-label">НОВОГОДНЕЕ ИЗДАНИЕ</span></div>
         <p class="eyebrow">Независимый музыкальный артист</p>
         <h1 class="hero-title">GHOSVELT<span class="accent">.</span></h1>
         <p class="hero-description" id="hero-description">с бескомпромиссным звуком и прямой лирикой. В эпоху пластиковой музыки этот исполнитель держит марку живых эмоций и суровой подачи. Здесь не привыкли ходить вокруг да около и подстраиваться под тренды. Это звук, в котором чувствуется настоящий вес, и тексты, за которыми стоит реальный жизненный опыт. Без цензуры, без чужих правил, на своих условиях</p>
+        <div class="hero-meta" aria-label="Информация об артисте">
+          <span>GHOSVELT</span><span class="meta-separator" aria-hidden="true"></span><span>RAP • HIP-HOP</span><span class="meta-separator" aria-hidden="true"></span><span id="hero-year">2026</span>
+        </div>
         <div class="platform-divider hero-divider" aria-hidden="true"></div>
       </div>
       <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">↓</span></div>
@@ -84,14 +88,14 @@
     <section class="music-section section" id="music">
       <div class="container">
         <div class="section-heading">
-          <div><p class="eyebrow">THE DISCOGRAPHY</p><h2>ВСЕ <span class="accent">РЕЛИЗЫ</span></h2></div>
-          <div class="track-count"><span id="track-count">10</span><span id="track-count-label">RELEASES</span></div>
+          <div><p class="eyebrow">ДИСКОГРАФИЯ</p><h2>ВСЕ <span class="accent">РЕЛИЗЫ</span></h2></div>
+          <div class="track-count"><span id="track-count">16</span><span id="track-count-label">ТРЕКОВ</span></div>
         </div>
         <div class="catalog-toolbar">
           <div class="filter-group" role="group" aria-label="Фильтр музыки">
-            <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">ALL</button>
-            <button class="filter-btn" data-filter="single" type="button" aria-pressed="false">SINGLE</button>
-            <button class="filter-btn" data-filter="albums" type="button" aria-pressed="false">ALBUMS</button>
+            <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">ВСЕ</button>
+            <button class="filter-btn" data-filter="single" type="button" aria-pressed="false">СИНГЛЫ</button>
+            <button class="filter-btn" data-filter="albums" type="button" aria-pressed="false">АЛЬБОМЫ</button>
           </div>
           <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" id="track-search" placeholder="Найти трек или альбом..." aria-label="Поиск по названию трека или альбома"></label>
         </div>
@@ -104,14 +108,14 @@
       <div class="container">
         <div class="section-heading social-heading">
           <div class="social-title-wrap">
-            <p class="eyebrow">SOCIAL NETWORKS</p>
+            <p class="eyebrow">СОЦИАЛЬНЫЕ СЕТИ</p>
             <h2>СОЦИАЛЬНЫЕ <span class="accent">СЕТИ</span></h2>
           </div>
         </div>
         <div class="social-grid" id="social-grid"></div>
         <div class="platform-divider" aria-hidden="true"></div>
         <div class="platform-heading">
-          <p class="eyebrow">LISTEN EVERYWHERE</p>
+          <p class="eyebrow">СЛУШАТЬ ВЕЗДЕ</p>
           <h3>МУЗЫКАЛЬНЫЕ <span class="accent">ПЛОЩАДКИ</span></h3>
         </div>
         <div class="platform-grid" id="platform-grid" aria-label="Музыкальные платформы"></div>
@@ -145,7 +149,7 @@
     </div>
   </div>
 
-  <dialog class="lyrics-modal" id="lyrics-modal">
+  <dialog class="lyrics-modal" id="lyrics-modal" aria-labelledby="lyrics-title">
     <div class="modal-inner">
       <button class="modal-close" id="modal-close" type="button" aria-label="Закрыть">×</button>
       <p class="eyebrow">GHOSVELT / LYRICS</p>
@@ -155,6 +159,6 @@
       <div class="modal-footer"><span>© GHOSVELT</span><span>ALL RIGHTS RESERVED</span></div>
     </div>
   </dialog>
-  <audio id="audio-player" preload="metadata"></audio>
+  <audio id="audio-player" preload="metadata" playsinline></audio>
 </body>
 </html>

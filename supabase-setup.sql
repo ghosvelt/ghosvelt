@@ -1,4 +1,5 @@
--- GHOSVELT STATS DATABASE
+-- GHOSVELT STATS DATABASE (базовая установка)
+-- После выполнения обязательно запустите supabase-geo-update.sql для геоданных, device_info и приватных логов.
 
 create table if not exists public.site_visits (
   id bigint generated always as identity primary key,

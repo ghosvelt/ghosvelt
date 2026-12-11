@@ -58,8 +58,9 @@ let lastPingTimestamp = Date.now();
 function detectVisitorDevice() {
   try {
     const ua = navigator.userAgent || "";
-    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-    const type = /iPad|Tablet/i.test(ua) ? "Планшет" : (isMobile ? "Телефон" : "ПК / Ноутбук");
+    const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+    const isMobile = !isTablet && /Mobi|Android|iPhone|iPod/i.test(ua);
+    const type = isTablet ? "Планшет" : (isMobile ? "Телефон" : "ПК / Ноутбук");
 
     let os = "Неизвестная ОС";
     if (/iPhone/.test(ua)) os = "iPhone (iOS)";
@@ -164,7 +165,7 @@ function getOrCreateVisitorSeed() {
     let seed = localStorage.getItem(key);
     if (!seed) {
       const bytes = new Uint8Array(16);
-      crypto.getRandomValues(bytes);
+      globalThis.crypto.getRandomValues(bytes);
       seed = [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
       localStorage.setItem(key, seed);
     }
@@ -178,46 +179,65 @@ async function getVisitorHash() {
   if (cachedVisitorHash) return cachedVisitorHash;
   const raw = `ghosvelt-v1:${getOrCreateVisitorSeed()}`;
   const data = new TextEncoder().encode(raw);
-  const digest = await crypto.subtle.digest("SHA-256", data);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", data);
   cachedVisitorHash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
   return cachedVisitorHash;
 }
 
 async function detectVisitorGeo() {
+  const fallback = { ip: "не определён", country: "не определена", city: "не определён" };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch("https://ipwho.is/", { signal: controller.signal });
+    const response = await fetch("https://ipwho.is/", {
+      signal: controller.signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" }
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data?.success !== true) return;
+    visitorGeo = {
+      ip: typeof data.ip === "string" ? data.ip.slice(0, 64) : fallback.ip,
+      country: typeof data.country === "string" ? data.country.slice(0, 100) : fallback.country,
+      city: typeof data.city === "string" ? data.city.slice(0, 100) : fallback.city
+    };
+  } catch {
+    visitorGeo = fallback;
+  } finally {
     clearTimeout(timer);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && data.success !== false) {
-      visitorGeo = {
-        ip: String(data.ip || "не определён"),
-        country: String(data.country || "не определена"),
-        city: String(data.city || "не определён")
-      };
-    }
-  } catch {}
+  }
 }
 
 async function callSupabaseRpc(fnName, payload = {}) {
   if (!STATS_ENABLED) return null;
   try {
-    const response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/${fnName}`, {
+    const response = await fetch(`${SUPABASE_URL.replace(/\\/$/, "")}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Accept": "application/json",
         "apikey": SUPABASE_ANON_KEY,
         "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
       },
       body: JSON.stringify(payload),
       keepalive: true
     });
-    if (!response.ok) return null;
-    const text = await response.text();
-    return text ? JSON.parse(text) : true;
-  } catch {
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      console.warn(`[GHOSVELT] RPC ${fnName}: ${response.status}`, detail.slice(0, 300));
+      return null;
+    }
+    // PostgREST returns an empty body for RETURNS void. Never JSON.parse an empty response.
+    const body = await response.text();
+    if (!body.trim()) return true;
+    try { return JSON.parse(body); }
+    catch {
+      console.warn(`[GHOSVELT] Некорректный ответ RPC ${fnName}`);
+      return null;
+    }
+  } catch (error) {
+    console.warn(`[GHOSVELT] RPC ${fnName} недоступна`, error);
     return null;
   }
 }
@@ -244,6 +264,8 @@ function ensureVisitsBadge() {
   badge.id = "site-visits-badge";
   badge.className = "site-visits-badge";
   badge.setAttribute("aria-label", "Счётчик посещений сайта");
+  badge.setAttribute("role", "status");
+  badge.setAttribute("aria-live", "polite");
   badge.innerHTML = `<span class="visits-dot" aria-hidden="true"></span><span>ПОСЕЩЕНИЙ САЙТА:</span> <strong id="site-visits-count">${publicStats.visits || 0}</strong>`;
 
   // Размещаем плашку в Hero-блоке сразу под метаданными (или в .hero-content)
@@ -277,43 +299,55 @@ async function loadPublicStats() {
   }
 }
 
+let durationFlushInProgress = false;
+let pendingDurationSeconds = 0;
+
 async function flushVisitDuration() {
+  if (durationFlushInProgress) return;
   const now = Date.now();
-  const elapsed = Math.round((now - lastPingTimestamp) / 1000);
-  if (elapsed >= 3) {
-    lastPingTimestamp = now;
-    const chunk = Math.min(elapsed, 300);
+  const elapsed = Math.floor((now - lastPingTimestamp) / 1000);
+  lastPingTimestamp = now;
+  if (document.visibilityState !== "visible" && elapsed <= 0) return;
+
+  const chunk = Math.max(0, Math.min(elapsed, 300));
+  if (chunk > 0) {
     sessionSeconds += chunk;
-    if (STATS_ENABLED && cachedVisitorHash) {
-      await callSupabaseRpc("update_visit_duration", {
-        p_visitor_hash: cachedVisitorHash,
-        p_add_seconds: chunk
-      });
-    }
+    pendingDurationSeconds += chunk;
   }
-  await syncVisitLog();
+  if (!pendingDurationSeconds && document.visibilityState !== "hidden") return;
+
+  durationFlushInProgress = true;
+  try {
+    if (STATS_ENABLED && cachedVisitorHash && pendingDurationSeconds > 0) {
+      const sendSeconds = Math.min(pendingDurationSeconds, 300);
+      const result = await callSupabaseRpc("update_visit_duration", {
+        p_visitor_hash: cachedVisitorHash,
+        p_add_seconds: sendSeconds
+      });
+      if (result !== null) pendingDurationSeconds -= sendSeconds;
+    }
+    await syncVisitLog();
+  } finally {
+    durationFlushInProgress = false;
+  }
 }
 
 function startDurationTracker() {
   lastPingTimestamp = Date.now();
   setInterval(() => {
-    if (document.visibilityState === "visible") {
-      flushVisitDuration();
-    } else {
-      lastPingTimestamp = Date.now();
-    }
+    if (document.visibilityState === "visible") void flushVisitDuration();
   }, 15000);
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      flushVisitDuration();
+      void flushVisitDuration();
     } else {
       lastPingTimestamp = Date.now();
     }
   });
 
   window.addEventListener("pagehide", () => {
-    flushVisitDuration();
+    void flushVisitDuration();
   });
 }
 
@@ -323,14 +357,14 @@ async function trackSiteVisit() {
     visitorDevice = detectVisitorDevice();
     await detectVisitorGeo();
 
-    if (!crypto?.subtle) return;
+    if (!globalThis.crypto?.subtle) return;
     const hash = await getVisitorHash();
     await callSupabaseRpc("record_site_visit", {
       p_visitor_hash: hash,
       p_ip: visitorGeo.ip,
       p_country: visitorGeo.country,
       p_city: visitorGeo.city,
-      p_device: visitorDevice
+      p_device_info: visitorDevice
     });
     await syncVisitLog();
     startDurationTracker();
@@ -344,7 +378,7 @@ async function trackAction(trackId, actionType) {
   const trackName = trackObj ? trackObj.title : trackId;
 
   try {
-    if (!crypto?.subtle) return;
+    if (!globalThis.crypto?.subtle) return;
     const hash = await getVisitorHash();
     await syncActionLog(actionType, trackName);
 
@@ -355,7 +389,7 @@ async function trackAction(trackId, actionType) {
       p_ip: visitorGeo.ip,
       p_country: visitorGeo.country,
       p_city: visitorGeo.city,
-      p_device: visitorDevice
+      p_device_info: visitorDevice
     });
     if (inserted === true) {
       if (!publicStats.tracks[trackId]) {
@@ -374,8 +408,13 @@ async function trackAction(trackId, actionType) {
 function initializeSiteConfig() {
   const heroDesc = $("#hero-description");
   if (heroDesc) heroDesc.textContent = SITE_CONFIG.description;
+  const editionEl = $("#edition-label");
+  if (editionEl) editionEl.textContent = SITE_CONFIG.edition === "NEW YEAR EDITION" ? "НОВОГОДНЕЕ ИЗДАНИЕ" : SITE_CONFIG.edition;
+  const currentYear = new Date().getFullYear();
   const yearEl = $("#current-year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  if (yearEl) yearEl.textContent = currentYear;
+  const heroYearEl = $("#hero-year");
+  if (heroYearEl) heroYearEl.textContent = currentYear;
   const songCount = TRACKS_DATA.length;
   if (trackCount) trackCount.textContent = String(songCount).padStart(2, "0");
   const countLabel = $("#track-count-label");
@@ -526,7 +565,9 @@ async function playTrack(track) {
   }
   currentTrack = track;
   audio.pause();
-  audio.src = track.audioUrl;
+  const audioUrl = safeURL(track.audioUrl);
+  if (!audioUrl) return console.warn("[GHOSVELT]", "Некорректная ссылка на аудиофайл");
+  audio.src = audioUrl;
   if (playerTitle) playerTitle.textContent = track.title;
   if (playerMeta) playerMeta.textContent = track.meta;
   updatePlayerCover(track);
@@ -791,6 +832,16 @@ snowToggle?.addEventListener("click", () => {
   updateSnowButton();
 });
 window.addEventListener("resize", () => { if (snowEnabled) resizeSnowCanvas(); }, { passive: true });
+document.addEventListener("visibilitychange", () => {
+  if (!snowEnabled) return;
+  if (document.hidden && animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  } else if (!document.hidden && animationFrame === null) {
+    lastFrameTime = 0;
+    animationFrame = requestAnimationFrame(drawSnow);
+  }
+});
 
 /* Garland */
 function createGarland() {
