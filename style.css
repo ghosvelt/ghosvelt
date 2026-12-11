@@ -751,12 +751,12 @@ main, .music-section, .social-section, .footer { background: transparent !import
   width: min(100%, 720px);
   margin: 26px auto 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   justify-content: center;
 }
 .social-card {
-  grid-column: span 2;
+  grid-column: auto;
   min-width: 0;
   min-height: 104px;
   padding: 14px 8px 12px;
@@ -770,8 +770,6 @@ main, .music-section, .social-section, .footer { background: transparent !import
   background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
   transition: transform var(--transition), border-color var(--transition), background var(--transition);
 }
-.social-card:first-child { grid-column: 2 / span 2; }
-.social-card:last-child { grid-column: 4 / span 2; }
 .social-card:hover { transform: translateY(-3px); border-color: rgba(229,25,55,.65); background: rgba(229,25,55,.07); }
 .social-card .brand-icon { width: 37px; height: 37px; border: 0; border-radius: 0; background: transparent; }
 .social-card .brand-icon svg { width: 34px; height: 34px; }
@@ -781,7 +779,7 @@ main, .music-section, .social-section, .footer { background: transparent !import
 .social-arrow { position: absolute; top: 8px; right: 10px; color: var(--muted); font-size: 11px; }
 .social-card { position: relative; }
 @media (max-width: 700px) {
-  .social-grid { width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .social-grid { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
   .social-card { min-height: 91px; padding: 10px 5px; gap: 6px; }
   .social-card .brand-icon { width: 31px; height: 31px; }
   .social-card .brand-icon svg { width: 30px; height: 30px; }
@@ -790,7 +788,51 @@ main, .music-section, .social-section, .footer { background: transparent !import
 }
 
 
-/* GHOSVELT — keep the layout scale fixed; preserve normal page scrolling */
-html, body {
-  touch-action: pan-x pan-y;
+/* Lyrics dialog: keep the page fixed and scroll only the lyrics text. */
+.lyrics-modal {
+  position: fixed;
+  inset: 0;
+  width: min(650px, calc(100% - 30px));
+  height: min(760px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
+.modal-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
+  overflow: hidden;
+}
+.lyrics-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 600px) {
+  .lyrics-modal {
+    width: calc(100% - 20px);
+    height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .modal-inner {
+    height: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 28px 20px 20px;
+  }
+  .lyrics-content {
+    margin-top: 20px;
+    padding-right: 8px;
+  }
+}
+.brand-tiktok { color: #fff; }
+.brand-tiktok svg { filter: drop-shadow(2px 0 #25f4ee) drop-shadow(-2px 0 #fe2c55); }
