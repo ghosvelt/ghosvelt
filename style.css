@@ -788,3 +788,53 @@ main, .music-section, .social-section, .footer { background: transparent !import
   .social-card-copy strong { font-size: 9px; }
   .social-card-copy small { font-size: 8px; }
 }
+
+
+/* Lyrics dialog: keep the page fixed and scroll only the lyrics text. */
+.lyrics-modal {
+  position: fixed;
+  inset: 0;
+  width: min(650px, calc(100% - 30px));
+  height: min(760px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.modal-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
+  overflow: hidden;
+}
+.lyrics-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 600px) {
+  .lyrics-modal {
+    width: calc(100% - 20px);
+    height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .modal-inner {
+    height: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 28px 20px 20px;
+  }
+  .lyrics-content {
+    margin-top: 20px;
+    padding-right: 8px;
+  }
+}
+.brand-tiktok { color: #fff; }
+.brand-tiktok svg { filter: drop-shadow(2px 0 #25f4ee) drop-shadow(-2px 0 #fe2c55); }

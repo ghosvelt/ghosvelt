@@ -238,15 +238,48 @@ playerClose.addEventListener("click", () => {
   syncTrackPlayButtons();
 });
 
+let lyricsScrollPosition = 0;
+let lyricsBodyStyles = null;
+
+function lockPageBehindLyrics() {
+  if (lyricsBodyStyles) return;
+  lyricsScrollPosition = window.scrollY;
+  lyricsBodyStyles = {
+    position: document.body.style.position,
+    top: document.body.style.top,
+    left: document.body.style.left,
+    right: document.body.style.right,
+    width: document.body.style.width,
+    overflow: document.body.style.overflow
+  };
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${lyricsScrollPosition}px`;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+  document.body.style.overflow = "hidden";
+}
+
+function unlockPageBehindLyrics() {
+  if (!lyricsBodyStyles) return;
+  Object.assign(document.body.style, lyricsBodyStyles);
+  lyricsBodyStyles = null;
+  window.scrollTo(0, lyricsScrollPosition);
+}
+
 function openLyrics(track) {
   if (!track) return;
   lyricsTitle.textContent = track.title;
   lyricsMeta.textContent = track.meta;
   lyricsContent.textContent = track.lyrics || "Текст песни скоро появится";
-  if (!lyricsModal.open) lyricsModal.showModal();
   lyricsContent.scrollTop = 0;
+  if (!lyricsModal.open) {
+    lockPageBehindLyrics();
+    lyricsModal.showModal();
+  }
 }
 function closeLyrics() { if (lyricsModal.open) lyricsModal.close(); }
+lyricsModal.addEventListener("close", unlockPageBehindLyrics);
 $("#modal-close").addEventListener("click", closeLyrics);
 lyricsModal.addEventListener("click", event => { if (event.target === lyricsModal) closeLyrics(); });
 
@@ -290,6 +323,7 @@ trackGrid.addEventListener("click", event => {
 const BRAND_ICONS = {
   instagram: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="10"/><circle cx="24" cy="24" r="8"/><circle cx="34.5" cy="13.8" r="2" class="icon-fill"/></svg>`,
   telegram: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M40.5 9.2 34.4 38c-.45 2.03-1.65 2.52-3.34 1.57l-9.23-6.8-4.45 4.28c-.49.49-.9.9-1.84.9l.66-9.4 17.1-15.45c.74-.66-.16-1.03-1.14-.37L10.99 26.1l-9.08-2.84c-1.98-.62-2.02-1.98.42-2.94L37.8 6.4c1.63-.6 3.06.4 2.7 2.8Z"/></svg>`,
+  tiktok: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M29.2 5h7.1c.5 4.3 2.9 7.6 7.2 8.8v7.1c-3.1-.1-6.1-1.1-8.8-2.9v13.1c0 8-5.8 13.2-13.2 13.2A12.6 12.6 0 0 1 8.7 31.7c0-7.5 6.2-13.2 13.7-12.5v7.2c-3.5-.8-6.5 1.5-6.5 5.1a5.5 5.5 0 0 0 5.5 5.5c3.4 0 5.2-2.3 5.2-6.1V5Z"/></svg>`,
   apple: `<svg viewBox="0 0 48 48" aria-hidden="true"><path class="icon-fill" d="M31.8 8.2c1.8-2.1 1.6-4.2 1.6-4.2s-2.7.2-4.7 2.4c-1.8 2-1.8 4-1.8 4s2.8.2 4.9-2.2ZM36.2 25.5c0-5.3 4.3-7.9 4.5-8-2.5-3.7-6.4-4.2-7.8-4.2-3.3-.3-6.4 1.9-8.1 1.9-1.8 0-4.4-1.8-7.2-1.7-3.7.1-7.1 2.2-9 5.5-3.9 6.8-1 16.8 2.8 22.3 1.8 2.7 3.9 5.7 6.7 5.6 2.7-.1 3.7-1.8 7-1.8s4.2 1.8 7.1 1.7c2.9-.1 4.7-2.7 6.5-5.4 2.1-3.1 2.9-6.1 2.9-6.3-.1 0-5.4-2.1-5.4-9.6Z"/></svg>`,
   "youtube-music": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path class="icon-fill" d="m20 15 14 9-14 9z"/><circle cx="24" cy="24" r="22" class="icon-ring"/></svg>`,
   spotify: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="currentColor" stroke="none"/><path d="M12 18.5c9-2.5 18-.8 25 2.8M14 25c7.5-1.8 15-.4 21 2.7M16 31.2c5.8-1.2 11-.1 15.5 2.3" fill="none" stroke="#101114" stroke-width="3.1" stroke-linecap="round"/></svg>`,
