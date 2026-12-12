@@ -122,6 +122,11 @@
     <div class="container footer-inner">
       <a href="#" class="footer-logo">GHOSVELT<span>.</span></a>
       <div class="footer-legal">
+        <div class="visitor-counter" id="visitor-counter" aria-live="polite" hidden>
+          <span class="visitor-counter-dot"></span>
+          <span class="visitor-counter-label">УНИКАЛЬНЫЕ ПОСЕТИТЕЛИ</span>
+          <strong id="visitor-count">—</strong>
+        </div>
         <p class="footer-copyright">© <span id="current-year">2026</span> ALL RIGHTS RESERVED</p>
       </div>
       <a href="#header" class="back-to-top" aria-label="Наверх">↑</a>
@@ -154,6 +159,16 @@
       <div class="modal-footer"><span>© GHOSVELT</span><span>ALL RIGHTS RESERVED</span></div>
     </div>
   </dialog>
+  <section class="analytics-consent" id="analytics-consent" hidden aria-label="Настройки аналитики">
+    <div class="analytics-consent-copy">
+      <strong>Аналитика GHOSVELT</strong>
+      <p>Помогите улучшить сайт: учитываются посещения и действия. Идентификатор устройства хранится в браузере; IP используется сервером для страны и защиты от спама.</p>
+    </div>
+    <div class="analytics-consent-actions">
+      <button type="button" id="analytics-accept">Разрешить</button>
+      <button type="button" id="analytics-decline">Нет, спасибо</button>
+    </div>
+  </section>
   <audio id="audio-player" preload="metadata"></audio>
 </body>
 </html>

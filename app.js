@@ -269,6 +269,7 @@ function unlockPageBehindLyrics() {
 
 function openLyrics(track) {
   if (!track) return;
+  recordAction("Зашёл в текст", track.title);
   lyricsTitle.textContent = track.title;
   lyricsMeta.textContent = track.meta;
   lyricsContent.textContent = track.lyrics || "Текст песни скоро появится";
@@ -285,6 +286,7 @@ lyricsModal.addEventListener("click", event => { if (event.target === lyricsModa
 
 function downloadTrack(track) {
   const url = safeURL(track?.downloadUrl);
+  if (url && track) recordAction("Скачал трек", track.title);
   if (!url) return console.warn("[GHOSVELT]", "Ссылка на скачивание пока не добавлена.");
   const link = document.createElement("a");
   link.href = url; link.download = `${track.tag}.mp3`; link.rel = "noopener";
@@ -493,6 +495,230 @@ function initializeMobileMenu() {
 }
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeLyrics(); });
 
+document.addEventListener("click", event => {
+  const link = event.target.closest("#social-grid a, #platform-grid a");
+  if (!link) return;
+  const label = link.querySelector("strong")?.textContent || link.querySelector("span:last-of-type")?.textContent || link.getAttribute("aria-label") || "ссылку";
+  recordAction("Перешёл в", label.replace(/^Открыть GHOSVELT на /, ""));
+});
+
+
+/* GHOSVELT privacy-conscious analytics.
+   Configure SUPABASE_URL and SUPABASE_ANON_KEY in analytics-config.js.
+   Tracking starts only after explicit visitor consent. */
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_HOSTNAME } from "./analytics-config.js";
+
+const analyticsConsent = $("#analytics-consent");
+const visitorCounter = $("#visitor-counter");
+const visitorCount = $("#visitor-count");
+const ANALYTICS_ENDPOINT = `${SUPABASE_URL}/rest/v1/rpc/record_site_analytics`;
+const ANALYTICS_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY &&
+  !SUPABASE_ANON_KEY.includes("PASTE_YOUR_") &&
+  location.hostname === SITE_HOSTNAME);
+
+let analyticsDeviceId = null;
+let analyticsSessionId = null;
+let analyticsStartedAt = 0;
+let analyticsLastSentAt = 0;
+let analyticsHeartbeat = null;
+let analyticsHasTargetAction = false;
+let analyticsQueue = Promise.resolve();
+const recentAnalyticsActions = new Map();
+
+function randomId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
+}
+async function getPersistentDeviceId() {
+  const key = "ghosvelt-device-id-v1";
+  try {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      // FingerprintJS is loaded only after explicit consent. A stable local ID
+      // is retained as a fallback and as a backup if fingerprinting is blocked.
+      try {
+        const FingerprintJS = await import("https://openfpcdn.io/fingerprintjs/v4");
+        const agent = await FingerprintJS.load();
+        const result = await agent.get();
+        id = `fpjs_${result.visitorId}`;
+      } catch {
+        id = randomId();
+      }
+      localStorage.setItem(key, id);
+    }
+    // IndexedDB is a backup copy, not a second identity.
+    if ("indexedDB" in window) {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open("ghosvelt-analytics", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("identity");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const backup = await new Promise((resolve, reject) => {
+        const tx = db.transaction("identity", "readwrite");
+        const store = tx.objectStore("identity");
+        const get = store.get(key);
+        get.onsuccess = () => {
+          const saved = get.result;
+          if (saved && saved !== id) {
+            // localStorage remains canonical; restore it to the backup store.
+          }
+          store.put(id, key);
+        };
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+    return id;
+  } catch {
+    // If storage is blocked, this tab can still be counted, but cross-visit
+    // uniqueness cannot be guaranteed.
+    return sessionStorage.getItem(key) || (() => {
+      const id = randomId(); sessionStorage.setItem(key, id); return id;
+    })();
+  }
+}
+function getDeviceInfo() {
+  const ua = navigator.userAgent || "";
+  const deviceType = /iPad|Tablet/i.test(ua) ? "Tablet" :
+    /Mobi|Android|iPhone/i.test(ua) ? "Mobile" : "Desktop";
+  let os = "Unknown OS", browser = "Unknown browser";
+  if (/Windows NT 10/.test(ua)) os = "Windows 10/11";
+  else if (/Windows NT 6/.test(ua)) os = "Windows";
+  else if (/Android/.test(ua)) os = "Android";
+  else if (/iPhone|iPad|iPod/.test(ua)) os = "iOS/iPadOS";
+  else if (/Mac OS X/.test(ua)) os = "macOS";
+  else if (/Linux/.test(ua)) os = "Linux";
+  if (/Edg\//.test(ua)) browser = "Edge";
+  else if (/Firefox\//.test(ua)) browser = "Firefox";
+  else if (/Chrome\//.test(ua) && !/Edg\//.test(ua)) browser = "Chrome";
+  else if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) browser = "Safari";
+  return { device_type: deviceType, os_system: `${os} / ${browser}` };
+}
+function formatVisitorCount(target) {
+  const start = Number(visitorCount?.textContent?.replace(/\D/g, "")) || 0;
+  const duration = reducedMotion ? 0 : 850;
+  const started = performance.now();
+  function frame(now) {
+    const progress = duration ? Math.min(1, (now - started) / duration) : 1;
+    const eased = 1 - Math.pow(1 - progress, 3);
+    if (visitorCount) visitorCount.textContent = Math.round(start + (target - start) * eased).toLocaleString("ru-RU");
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+async function loadVisitorCount() {
+  if (!ANALYTICS_ENABLED) return;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_visitor_count`, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json" },
+      body: "{}"
+    });
+    if (!response.ok) throw new Error("Count unavailable");
+    const count = await response.json();
+    if (visitorCounter) visitorCounter.hidden = false;
+    formatVisitorCount(Number(count) || 0);
+  } catch (error) { console.warn("[GHOSVELT analytics] Counter unavailable", error); }
+}
+async function sendAnalytics(action = null, elapsedSeconds = 0) {
+  if (!ANALYTICS_ENABLED || !analyticsDeviceId) return;
+  const payload = {
+    p_fingerprint: analyticsDeviceId,
+    p_device_type: getDeviceInfo().device_type,
+    p_os_system: getDeviceInfo().os_system,
+    p_session_id: analyticsSessionId,
+    p_event_id: randomId(),
+    p_elapsed: Math.max(0, Math.min(15, Math.floor(elapsedSeconds))),
+    p_action: action ? { type: action.type, title: String(action.title || "").slice(0, 140), at: new Date().toISOString() } : null
+  };
+  const send = async () => {
+    const response = await fetch(ANALYTICS_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}` },
+      body: JSON.stringify(payload), keepalive: true
+    });
+    if (!response.ok) throw new Error(`Analytics ${response.status}: ${await response.text()}`);
+  };
+  analyticsQueue = analyticsQueue.then(send).catch(error => console.warn("[GHOSVELT analytics]", error));
+  return analyticsQueue;
+}
+function recordAction(type, title = "") {
+  if (!analyticsStartedAt) return;
+  const key = `${type}:${title}`;
+  const now = Date.now();
+  if (now - (recentAnalyticsActions.get(key) || 0) < 5000) return;
+  recentAnalyticsActions.set(key, now);
+  analyticsHasTargetAction = true;
+  sendAnalytics({ type, title }, 0);
+}
+function startAnalyticsSession() {
+  analyticsSessionId = randomId();
+  analyticsStartedAt = Date.now();
+  analyticsLastSentAt = Date.now();
+  sendAnalytics(analyticsHasTargetAction ? null : { type: "Просмотр" }, 0);
+  clearInterval(analyticsHeartbeat);
+  analyticsHeartbeat = setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    const now = Date.now();
+    const elapsed = Math.floor((now - analyticsLastSentAt) / 1000);
+    if (elapsed > 0) {
+      analyticsLastSentAt = now;
+      sendAnalytics(null, Math.min(elapsed, 15));
+    }
+  }, 15000);
+}
+function flushAnalytics() {
+  if (!analyticsStartedAt || !analyticsDeviceId) return;
+  const elapsed = Math.max(0, Math.min(15, Math.floor((Date.now() - analyticsLastSentAt) / 1000)));
+  analyticsLastSentAt = Date.now();
+  // RPC request uses fetch keepalive because sendBeacon cannot set the Supabase API key.
+  sendAnalytics(null, elapsed);
+}
+async function initializeAnalytics() {
+  if (!ANALYTICS_ENABLED) {
+    console.info("[GHOSVELT analytics] Проверьте публичный ключ Supabase и домен в analytics-config.js");
+    return;
+  }
+  const consentKey = "ghosvelt-analytics-consent-v1";
+  const consent = localStorage.getItem(consentKey);
+  await loadVisitorCount();
+  if (!consent && analyticsConsent) analyticsConsent.hidden = false;
+  const begin = async () => {
+    analyticsConsent.hidden = true;
+    analyticsDeviceId = await getPersistentDeviceId();
+    startAnalyticsSession();
+    await loadVisitorCount();
+  };
+  $("#analytics-accept")?.addEventListener("click", () => {
+    localStorage.setItem(consentKey, "yes"); begin();
+  });
+  $("#analytics-decline")?.addEventListener("click", () => {
+    localStorage.setItem(consentKey, "no");
+    analyticsConsent.hidden = true;
+  });
+  if (consent === "yes") await begin();
+  // Counter itself is aggregate-only and does not expose visitor records.
+  else if (visitorCounter) visitorCounter.hidden = true;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushAnalytics();
+    else if (analyticsStartedAt) {
+      analyticsLastSentAt = Date.now();
+      sendAnalytics(null, 0);
+    }
+  });
+  window.addEventListener("pagehide", flushAnalytics);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && localStorage.getItem(consentKey) === "yes") startAnalyticsSession();
+  });
+  // Refresh aggregate count periodically and after this visitor is registered.
+  setInterval(loadVisitorCount, 30000);
+}
+
+
 function initializeApp() {
   initializeSiteConfig();
   renderTracks();
@@ -501,6 +727,8 @@ function initializeApp() {
   initializeSnow();
   initializeGarland();
   initializeMobileMenu();
+  initializeAnalytics();
   console.info(`[GHOSVELT] Website initialized. Tracks: ${TRACKS_DATA.length}`);
 }
 initializeApp();
+

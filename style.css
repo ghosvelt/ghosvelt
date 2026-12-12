@@ -836,3 +836,37 @@ main, .music-section, .social-section, .footer { background: transparent !import
 }
 .brand-tiktok { color: #fff; }
 .brand-tiktok svg { filter: drop-shadow(2px 0 #25f4ee) drop-shadow(-2px 0 #fe2c55); }
+
+
+/* GHOSVELT visitor analytics — discreet footer capsule */
+.footer-legal { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.visitor-counter {
+  min-height:32px; padding:6px 11px; display:inline-flex; align-items:center; justify-content:center;
+  gap:8px; border:1px solid rgba(255,255,255,.10); border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.018));
+  box-shadow:0 0 18px rgba(229,25,55,.07),inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+.visitor-counter[hidden], .analytics-consent[hidden] { display:none; }
+.visitor-counter-dot { width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#48d597;box-shadow:0 0 10px rgba(72,213,151,.8); }
+.visitor-counter-label { color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1px; }
+.visitor-counter strong { color:#f4f4f5;font-family:var(--font-heading);font-size:11px;font-variant-numeric:tabular-nums; }
+.analytics-consent {
+  position:fixed;z-index:220;left:50%;bottom:22px;transform:translateX(-50%);
+  width:min(620px,calc(100% - 28px));padding:17px;display:flex;align-items:center;gap:18px;
+  border:1px solid rgba(255,255,255,.13);border-radius:10px;
+  background:rgba(17,17,21,.96);box-shadow:0 18px 60px rgba(0,0,0,.5);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.analytics-consent-copy { flex:1;min-width:0; }
+.analytics-consent-copy strong { font-size:12px; }
+.analytics-consent-copy p { margin-top:6px;color:var(--gray);font-size:10px;line-height:1.55; }
+.analytics-consent-actions { display:flex;flex-direction:column;gap:7px;flex:0 0 auto; }
+.analytics-consent-actions button { padding:8px 11px;border:1px solid var(--border);border-radius:4px;background:var(--surface-light);font-size:10px;font-weight:700;cursor:pointer; }
+#analytics-accept { border-color:var(--red);background:var(--red);color:#fff; }
+@media(max-width:600px) {
+  .footer-legal { gap:8px; }
+  .analytics-consent { align-items:stretch;flex-direction:column;gap:12px;bottom:12px; }
+  .analytics-consent-actions { flex-direction:row; }
+  .analytics-consent-actions button { flex:1; }
+}
