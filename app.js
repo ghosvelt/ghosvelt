@@ -13,6 +13,10 @@ const safeURL = value => {
     return ["http:","https:"].includes(url.protocol) ? url.href : null;
   } catch { return null; }
 };
+const cleanLyricsText = raw => String(raw ?? "Текст песни скоро появится")
+  .split("\n")
+  .map(line => line.replace(/^\s*\/\/\s?/, ""))
+  .join("\n");
 
 const trackGrid = $("#track-grid"), trackCount = $("#track-count"), trackSearch = $("#track-search");
 const audio = $("#audio-player"), playerBar = $("#player-bar");
@@ -62,12 +66,7 @@ function getAlbums() {
   TRACKS_DATA.filter(track => track.releaseType === "album").forEach(track => {
     const title = track.albumTitle || track.meta.match(/Альбом «(.+?)»/)?.[1] || "Альбом";
     if (!albums.has(title)) {
-      albums.set(title, {
-        title,
-        cover: track.cover,
-        meta: track.meta,
-        tracks: []
-      });
+      albums.set(title, { title, cover: track.cover, meta: track.meta, tracks: [] });
     }
     albums.get(title).tracks.push(track);
   });
@@ -189,10 +188,11 @@ function togglePlayback() {
   if (audio.paused) audio.play().catch(() => console.warn("[GHOSVELT]", "Не удалось воспроизвести аудио."));
   else audio.pause();
 }
+
 function syncTrackPlayButtons() {
   if (!trackGrid) return;
   const isPlaying = Boolean(currentTrack && !audio.paused && !audio.ended);
-  $$('.track-play-overlay', trackGrid).forEach(button => {
+  $$(".track-play-overlay", trackGrid).forEach(button => {
     const active = isPlaying && button.dataset.tag === currentTrack.tag;
     button.textContent = active ? "Ⅱ" : "▶";
     button.setAttribute("aria-label", active ? `Приостановить ${currentTrack.title}` : `Воспроизвести ${TRACKS_DATA.find(track => track.tag === button.dataset.tag)?.title || "трек"}`);
@@ -272,7 +272,7 @@ function openLyrics(track) {
   recordAction("Зашёл в текст", track.title);
   lyricsTitle.textContent = track.title;
   lyricsMeta.textContent = track.meta;
-  lyricsContent.textContent = track.lyrics || "Текст песни скоро появится";
+  lyricsContent.textContent = cleanLyricsText(track.lyrics);
   lyricsContent.scrollTop = 0;
   if (!lyricsModal.open) {
     lockPageBehindLyrics();
@@ -369,7 +369,7 @@ function storeBoolean(key, value) {
   try { localStorage.setItem(key, String(value)); } catch {}
 }
 function createSnowParticle(initial = false) {
-  const red = Math.random() < 0.075;
+  const red = Math.random() < 0.08;
   return {
     x: Math.random() * canvasWidth,
     y: initial ? Math.random() * canvasHeight : -10,
@@ -378,8 +378,8 @@ function createSnowParticle(initial = false) {
     wind: (Math.random() - .5) * .45,
     phase: Math.random() * Math.PI * 2,
     swing: Math.random() * .6 + .2,
-    alpha: Math.random() * .45 + .25,
-    color: red ? "229,25,55" : "255,255,255"
+    alpha: Math.random() * .48 + .25,
+    color: red ? "229,25,55" : "220,226,236"
   };
 }
 function resizeSnowCanvas() {
@@ -527,11 +527,8 @@ async function getPersistentDeviceId() {
   const key = "ghosvelt-device-id-v1";
   let id = null;
 
-  try {
-    id = localStorage.getItem(key);
-  } catch (error) {
-    console.warn("[GHOSVELT analytics] localStorage недоступен", error);
-  }
+  try { id = localStorage.getItem(key); }
+  catch (error) { console.warn("[GHOSVELT analytics] localStorage недоступен", error); }
 
   if (!id) {
     try {
@@ -543,12 +540,8 @@ async function getPersistentDeviceId() {
       console.warn("[GHOSVELT analytics] FingerprintJS недоступен, использую локальный ID", error);
       id = randomId();
     }
-
-    try {
-      localStorage.setItem(key, id);
-    } catch (error) {
-      console.warn("[GHOSVELT analytics] Не удалось сохранить ID в localStorage", error);
-    }
+    try { localStorage.setItem(key, id); }
+    catch (error) { console.warn("[GHOSVELT analytics] Не удалось сохранить ID в localStorage", error); }
   }
 
   try {
@@ -564,7 +557,6 @@ async function getPersistentDeviceId() {
         request.onerror = () => reject(request.error);
         request.onblocked = () => reject(new Error("IndexedDB blocked"));
       });
-
       await new Promise((resolve, reject) => {
         const tx = db.transaction("identity", "readwrite");
         tx.objectStore("identity").put(id, key);
@@ -575,19 +567,14 @@ async function getPersistentDeviceId() {
       db.close();
     }
   } catch (error) {
-    console.warn("[GHOSVELT analytics] IndexedDB недоступна, продолжаю без резервной копии", error);
+    console.warn("[GHOSVELT analytics] IndexedDB недоступна", error);
   }
 
   if (!id) {
     try {
       id = sessionStorage.getItem(key);
-      if (!id) {
-        id = randomId();
-        sessionStorage.setItem(key, id);
-      }
-    } catch {
-      id = randomId();
-    }
+      if (!id) { id = randomId(); sessionStorage.setItem(key, id); }
+    } catch { id = randomId(); }
   }
   return id;
 }
@@ -617,11 +604,8 @@ async function fetchIpJson(url, timeoutMs = 3500) {
     const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
     if (!res.ok) return null;
     return await res.json();
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+  } catch { return null; }
+  finally { clearTimeout(timer); }
 }
 
 async function getNetworkAndBrowserInfo() {
@@ -638,32 +622,18 @@ async function getNetworkAndBrowserInfo() {
     fetchIpJson("https://api6.ipify.org?format=json")
   ]);
 
-  if (v4Res && typeof v4Res.ip === "string" && v4Res.ip.includes(".")) {
-    ipv4 = v4Res.ip.trim();
-  }
-  if (v6Res && typeof v6Res.ip === "string" && v6Res.ip.includes(":")) {
-    ipv6 = v6Res.ip.trim();
-  }
+  if (v4Res && typeof v4Res.ip === "string" && v4Res.ip.includes(".")) ipv4 = v4Res.ip.trim();
+  if (v6Res && typeof v6Res.ip === "string" && v6Res.ip.includes(":")) ipv6 = v6Res.ip.trim();
   if (!ipv6) {
     const v64Res = await fetchIpJson("https://api64.ipify.org?format=json");
-    if (v64Res && typeof v64Res.ip === "string" && v64Res.ip.includes(":")) {
-      ipv6 = v64Res.ip.trim();
-    }
+    if (v64Res && typeof v64Res.ip === "string" && v64Res.ip.includes(":")) ipv6 = v64Res.ip.trim();
   }
   if (!ipv4) {
     const v4Fallback = await fetchIpJson("https://api.ipify.org?format=json");
-    if (v4Fallback && typeof v4Fallback.ip === "string" && v4Fallback.ip.includes(".")) {
-      ipv4 = v4Fallback.ip.trim();
-    }
+    if (v4Fallback && typeof v4Fallback.ip === "string" && v4Fallback.ip.includes(".")) ipv4 = v4Fallback.ip.trim();
   }
 
-  return {
-    device_type: deviceType,
-    browser,
-    ipv4,
-    ipv6,
-    ipv6_prefix: buildIpv6Prefix(ipv6)
-  };
+  return { device_type: deviceType, browser, ipv4, ipv6, ipv6_prefix: buildIpv6Prefix(ipv6) };
 }
 
 function formatVisitorCount(target) {
@@ -678,21 +648,22 @@ function formatVisitorCount(target) {
   }
   requestAnimationFrame(frame);
 }
+
 async function loadVisitorCount() {
+  if (visitorCounter) visitorCounter.hidden = false;
   if (!ANALYTICS_ENABLED) return;
   try {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_visitor_count`, {
       method: "POST",
-      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json" },
+      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
       body: "{}"
     });
     if (!response.ok) throw new Error("Count unavailable");
     const count = await response.json();
-    if (visitorCounter) visitorCounter.hidden = false;
     formatVisitorCount(Number(count) || 0);
   } catch (error) { console.warn("[GHOSVELT analytics] Counter unavailable", error); }
 }
+
 async function sendAnalytics(action = null, elapsedSeconds = 0) {
   if (!ANALYTICS_ENABLED || !analyticsDeviceId) return;
   const info = await getNetworkAndBrowserInfo();
@@ -711,8 +682,7 @@ async function sendAnalytics(action = null, elapsedSeconds = 0) {
   const send = async () => {
     const response = await fetch(ANALYTICS_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY,
-        "Authorization": `Bearer ${SUPABASE_ANON_KEY}` },
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` },
       body: JSON.stringify(payload), keepalive: true
     });
     if (!response.ok) throw new Error(`Analytics ${response.status}: ${await response.text()}`);
@@ -720,6 +690,7 @@ async function sendAnalytics(action = null, elapsedSeconds = 0) {
   analyticsQueue = analyticsQueue.then(send).catch(error => console.warn("[GHOSVELT analytics]", error));
   return analyticsQueue;
 }
+
 function recordAction(type, title = "") {
   if (!analyticsStartedAt) return;
   const key = `${type}:${title}`;
@@ -729,6 +700,7 @@ function recordAction(type, title = "") {
   analyticsHasTargetAction = true;
   sendAnalytics({ type, title }, 0);
 }
+
 function startAnalyticsSession() {
   analyticsSessionId = randomId();
   analyticsStartedAt = Date.now();
@@ -745,15 +717,18 @@ function startAnalyticsSession() {
     }
   }, 15000);
 }
+
 function flushAnalytics() {
   if (!analyticsStartedAt || !analyticsDeviceId) return;
   const elapsed = Math.max(0, Math.min(15, Math.floor((Date.now() - analyticsLastSentAt) / 1000)));
   analyticsLastSentAt = Date.now();
   sendAnalytics(null, elapsed);
 }
+
 async function initializeAnalytics() {
+  if (visitorCounter) visitorCounter.hidden = false;
   if (!ANALYTICS_ENABLED) {
-    console.error("[GHOSVELT analytics] Аналитика не запущена. Проверьте SUPABASE_URL, SITE_HOSTNAME и публичный sb_publishable_ ключ в analytics-config.js. Секретный sb_secret_ ключ использовать нельзя.");
+    console.warn("[GHOSVELT analytics] Аналитика активна только на домене " + SITE_HOSTNAME);
     return;
   }
   const consentKey = "ghosvelt-analytics-consent-v1";
