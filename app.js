@@ -701,8 +701,8 @@ async function initializeAnalytics() {
     analyticsConsent.hidden = true;
   });
   if (consent === "yes") await begin();
-  // Counter itself is aggregate-only and does not expose visitor records.
-  else if (visitorCounter) visitorCounter.hidden = true;
+  // The aggregate counter is public and does not expose personal visitor records.
+  // Show it independently of the visitor's analytics-consent choice.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushAnalytics();
     else if (analyticsStartedAt) {
