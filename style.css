@@ -17,7 +17,8 @@ html{
   -webkit-text-size-adjust:100%;
   -ms-text-size-adjust:100%;
   text-size-adjust:100%;
-  overscroll-behavior:none;
+  overscroll-behavior-x:none;
+  overscroll-behavior-y:auto;
   width:100%;
   max-width:100%;
   overflow-x:hidden;
@@ -35,9 +36,9 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   touch-action:pan-y;
-  overscroll-behavior:none;
+  overscroll-behavior-x:none;
+  overscroll-behavior-y:auto;
   zoom:1;
-  transform-origin:top left;
 }
 
 .live-neon-bg{

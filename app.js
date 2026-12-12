@@ -944,7 +944,6 @@ initializeApp();
     }
   }
 
-  // Салют срабатывает только при нажатии на GHOSVELT (.hero-title, .logo, #footer-ghosvelt-btn) вне модального окна текста песни
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -957,59 +956,47 @@ initializeApp();
   });
 })();
 
-// --- Жёсткая фиксация масштаба на всех устройствах (Samsung Browser, Android, iOS, ПК) ---
+// --- Блокировка масштабирования без блокировки вертикальной прокрутки ---
 (() => {
-  const preventZoom = (e) => {
-    if (e.ctrlKey || e.metaKey) {
+  document.addEventListener("wheel", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.cancelable) {
       e.preventDefault();
     }
-  };
-  window.addEventListener("wheel", preventZoom, { passive: false });
-  document.addEventListener("wheel", preventZoom, { passive: false });
+  }, { passive: false });
 
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0")) {
       e.preventDefault();
     }
-  }, { passive: false });
+  });
 
   ["gesturestart", "gesturechange", "gestureend"].forEach((evName) => {
-    document.addEventListener(evName, (e) => e.preventDefault(), { passive: false });
-    window.addEventListener(evName, (e) => e.preventDefault(), { passive: false });
+    document.addEventListener(evName, (e) => {
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
   });
 
   document.addEventListener("touchstart", (e) => {
-    if (e.touches && e.touches.length > 1) {
+    if (e.touches && e.touches.length > 1 && e.cancelable) {
       e.preventDefault();
     }
   }, { passive: false });
 
   document.addEventListener("touchmove", (e) => {
-    if (e.touches && e.touches.length > 1) {
+    if (e.touches && e.touches.length > 1 && e.cancelable) {
       e.preventDefault();
     }
   }, { passive: false });
 
   let lastTouchEnd = 0;
   document.addEventListener("touchend", (e) => {
+    if (!e.touches || e.touches.length > 0) return;
+    const target = e.target instanceof Element ? e.target : null;
+    if (target && target.closest("input, textarea, select, button, a, .lyrics-content")) return;
     const now = Date.now();
-    if (now - lastTouchEnd <= 300) {
+    if (now - lastTouchEnd <= 260 && e.cancelable) {
       e.preventDefault();
     }
     lastTouchEnd = now;
   }, { passive: false });
-
-  // Сброс горизонтального сдвига/масштаба visualViewport если браузер попытался сдвинуть экран
-  if (window.visualViewport) {
-    const resetViewport = () => {
-      if (window.visualViewport.scale !== 1) {
-        window.scrollTo(0, window.scrollY);
-      }
-      if (window.scrollX !== 0) {
-        window.scrollTo(0, window.scrollY);
-      }
-    };
-    window.visualViewport.addEventListener("resize", resetViewport, { passive: true });
-    window.visualViewport.addEventListener("scroll", resetViewport, { passive: true });
-  }
 })();
