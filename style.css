@@ -134,7 +134,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}butto
   .container{width:calc(100% - 34px)}.section{padding:75px 0}
   .header-inner{min-height:70px;gap:10px}.logo{font-size:16px}.santa-hat{width:27px;top:-17px}
   .desktop-nav{display:none}.header-actions{margin-left:auto;gap:6px}
-  .effect-toggle{width:38px;height:37px;padding:0;font-size:14px}.effect-toggle span{display:none}
+  .effect-toggle{width:38px;height:37px;padding:0;font-size:14px}.effect-toggle .toggle-label,.effect-toggle .toggle-state{display:none}.effect-toggle .toggle-icon{display:inline-flex;align-items:center;justify-content:center}
   .mobile-menu-toggle{display:flex;width:37px;height:37px}
   .hero{min-height:650px;min-height:min(700px,calc(100svh - 70px))}.hero-content{padding-top:35px;padding-bottom:85px}
   .hero-title{font-size:clamp(42px,12vw,75px);letter-spacing:-.09em}.hero-description{max-width:330px}
@@ -226,4 +226,37 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}butto
   .analytics-consent{align-items:stretch;flex-direction:column;gap:12px;bottom:12px}
   .analytics-consent-actions{flex-direction:row}
   .analytics-consent-actions button{flex:1}
+}
+
+
+/* Static layout & icon visibility guarantees */
+html, body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.lyrics-content {
+  touch-action: pan-y;
+}
+
+.brand-icon, .platform-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-icon svg, .platform-icon svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
