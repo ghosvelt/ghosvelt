@@ -1,101 +1,173 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GHOSVELT Stats — Статистика посетителей</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>GHOSVELT | Официальный сайт</title>
+  <meta name="description" content="GHOSVELT это музыка, слова, звук, синглы, альбомы и тексты песен">
+  <meta name="theme-color" content="#070709">
+  <meta name="author" content="GHOSVELT">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GHOSVELT | Официальный сайт">
+  <meta property="og:description" content="Музыка, характер, настоящие истории которые были перенесены на биты">
+  <meta property="og:image" content="covers/sem-krugov.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"MusicGroup",
+    "name":"GHOSVELT",
+    "genre":["Hip-Hop","Rap","Underground"],
+    "sameAs":[
+      "https://open.spotify.com/artist/3cfc9NY5xdtVvf3dNzrYWP",
+      "https://music.apple.com/us/artist/ghosvelt/6816679096",
+      "https://www.instagram.com/ghosvelt/",
+      "https://www.tiktok.com/@ghosvelt"
+    ]
+  }
+  </script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <div class="brand">
-        <span class="brand__dot"></span>
-        <span>GHOSVELT Stats</span>
-      </div>
-      <nav class="nav">
-        <a href="#overview">Обзор</a>
-        <a href="#visitors">Посетители</a>
-        <a href="#schema">SQL</a>
+  <a class="skip-link" href="#main">Открыть содержимое</a>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a class="logo" href="#" aria-label="Главная">
+        <span class="logo-g">G
+          <svg class="santa-hat" viewBox="0 0 52 38" aria-hidden="true">
+            <path d="M5 28 C10 9 25 1 43 7 L37 22 C26 15 15 19 5 28Z" fill="#E51937"/>
+            <path d="M5 28 C15 18 27 15 39 22 L37 28 C25 22 15 25 5 32Z" fill="#fff"/>
+            <circle cx="44" cy="8" r="6" fill="#fff"/>
+          </svg>
+        </span><span>HOSVELT</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Главная навигация">
+        <a href="#about">Главная</a><a href="#music">Дискография</a><a href="#socials">Социальные сети</a>
       </nav>
+      <div class="header-actions">
+        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="false" aria-label="Снег: выключен" title="Снег: ВЫКЛ">
+          <span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
+        </button>
+        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда: ВЫКЛ">
+          <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
+        </button>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
+      </div>
     </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
+      <a href="#about">Главная</a><a href="#music">Дискография</a><a href="#socials">Социальные сети</a>
+    </nav>
   </header>
 
-  <main class="container">
-    <section id="overview" class="hero">
-      <div>
-        <p class="eyebrow">Таблица site_visitors</p>
-        <h1>Мониторинг визитов, IPv4/IPv6 и браузеров</h1>
-        <p class="lead">
-          Готовый шаблон фронтенда и SQL-миграции для таблицы <code>site_visitors</code>:
-          удалены поля <code>ip_address</code>, <code>os</code> / <code>os_browser</code> и <code>last_ping_at</code>,
-          сохранён <code>browser</code> и добавлена поддержка определения <code>ipv6</code>.
-        </p>
+  <main id="main">
+    <section class="hero" id="about">
+      <div class="hero-glow"></div>
+      <div class="container hero-content">
+        <div class="edition-badge"><span class="badge-dot"></span> HAPPY HOLIDAYS</div>
+        <p class="eyebrow">Независимый музыкальный артист</p>
+        <h1 class="hero-title">GHOSVELT<span class="accent">.</span></h1>
+        <p class="hero-description" id="hero-description">с бескомпромиссным звуком и прямой лирикой. В эпоху пластиковой музыки этот исполнитель держит марку живых эмоций и суровой подачи. Здесь не привыкли ходить вокруг да около и подстраиваться под тренды. Это звук, в котором чувствуется настоящий вес, и тексты, за которыми стоит реальный жизненный опыт. Без цензуры, без чужих правил, на своих условиях</p>
+        <div class="platform-divider hero-divider" aria-hidden="true"></div>
       </div>
-      <div class="actions">
-        <button id="refreshBtn" class="btn btn--primary" type="button">Обновить демо-данные</button>
-        <button id="testPingBtn" class="btn btn--secondary" type="button">Проверить мой IP / IPv6</button>
-      </div>
+      <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">↓</span></div>
     </section>
 
-    <section class="stats-grid" aria-label="Ключевые показатели">
-      <article class="card">
-        <span class="card__label">Всего записей</span>
-        <strong id="totalVisitors" class="card__value">0</strong>
-      </article>
-      <article class="card">
-        <span class="card__label">С определённым IPv6</span>
-        <strong id="ipv6Count" class="card__value">0</strong>
-      </article>
-      <article class="card">
-        <span class="card__label">Только IPv4</span>
-        <strong id="ipv4OnlyCount" class="card__value">0</strong>
-      </article>
-      <article class="card">
-        <span class="card__label">Активные браузеры</span>
-        <strong id="browserCount" class="card__value">0</strong>
-      </article>
-    </section>
-
-    <section id="visitors" class="panel">
-      <div class="panel__header">
-        <div>
-          <h2>Посетители (<code>site_visitors</code>)</h2>
-          <p class="panel__subtitle">Колонки: <code>ipv4</code>, <code>ipv6</code>, <code>ipv6_prefix</code>, <code>browser</code></p>
+    <section class="music-section section" id="music">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow">THE DISCOGRAPHY</p><h2>ВСЕ <span class="accent">РЕЛИЗЫ</span></h2></div>
+          <div class="track-count"><span id="track-count">10</span><span id="track-count-label">RELEASES</span></div>
         </div>
-        <span id="statusBadge" class="badge">Демо-режим</span>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ipv4</th>
-              <th>ipv6</th>
-              <th>ipv6_prefix</th>
-              <th>browser</th>
-            </tr>
-          </thead>
-          <tbody id="visitorsBody"></tbody>
-        </table>
+        <div class="catalog-toolbar">
+          <div class="filter-group" role="group" aria-label="Фильтр музыки">
+            <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">ALL</button>
+            <button class="filter-btn" data-filter="single" type="button" aria-pressed="false">SINGLE</button>
+            <button class="filter-btn" data-filter="albums" type="button" aria-pressed="false">ALBUMS</button>
+          </div>
+          <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" id="track-search" placeholder="Найти трек или альбом..." aria-label="Поиск по названию трека или альбома"></label>
+        </div>
+        <div class="track-grid" id="track-grid"><div class="loading-state">ЗАГРУЗКА...</div></div>
       </div>
     </section>
 
-    <section id="schema" class="panel">
-      <div class="panel__header">
-        <div>
-          <h2>SQL-миграция для Supabase</h2>
-          <p class="panel__subtitle">Выполните в SQL Editor для очистки лишних колонок</p>
+    <section class="social-section section" id="socials">
+      <div class="container">
+        <div class="section-heading social-heading">
+          <div class="social-title-wrap">
+            <p class="eyebrow">SOCIAL NETWORKS</p>
+            <h2>СОЦИАЛЬНЫЕ <span class="accent">СЕТИ</span></h2>
+          </div>
         </div>
+        <div class="social-grid" id="social-grid"></div>
+        <div class="platform-divider" aria-hidden="true"></div>
+        <div class="platform-heading">
+          <p class="eyebrow">LISTEN EVERYWHERE</p>
+          <h3>МУЗЫКАЛЬНЫЕ <span class="accent">ПЛОЩАДКИ</span></h3>
+        </div>
+        <div class="platform-grid" id="platform-grid" aria-label="Музыкальные платформы"></div>
       </div>
-      <pre class="code-block"><code>alter table public.site_visitors
-  drop column if exists ip_address,
-  drop column if exists os,
-  drop column if exists os_browser,
-  drop column if exists last_ping_at;</code></pre>
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="#" class="footer-logo">GHOSVELT<span>.</span></a>
+      <div class="footer-legal">
+        <div class="visitor-counter" id="visitor-counter" aria-live="polite" hidden>
+          <span class="visitor-counter-dot"></span>
+          <span class="visitor-counter-label">УНИКАЛЬНЫЕ ПОСЕТИТЕЛИ</span>
+          <strong id="visitor-count">—</strong>
+        </div>
+        <p class="footer-copyright">© <span id="current-year">2026</span> ALL RIGHTS RESERVED</p>
+      </div>
+      <a href="#header" class="back-to-top" aria-label="Наверх">↑</a>
+    </div>
+  </footer>
+
+  <div class="player-bar" id="player-bar" aria-label="Аудиоплеер" hidden>
+    <div class="container player-inner">
+      <div class="player-track">
+        <div class="player-cover" id="player-cover"><span>G</span></div>
+        <div class="player-track-info"><strong id="player-title">Название трека</strong><span id="player-meta">GHOSVELT</span></div>
+      </div>
+      <div class="player-controls"><button class="player-play" id="player-play" type="button" aria-label="Воспроизвести">▶</button></div>
+      <div class="player-progress">
+        <span id="player-current">0:00</span>
+        <input type="range" id="player-seek" min="0" max="100" value="0" step="0.1" aria-label="Позиция воспроизведения">
+        <span id="player-duration">0:00</span>
+      </div>
+      <button class="player-close" id="player-close" type="button" aria-label="Закрыть плеер">×</button>
+    </div>
+  </div>
+
+  <dialog class="lyrics-modal" id="lyrics-modal">
+    <div class="modal-inner">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Закрыть">×</button>
+      <p class="eyebrow">GHOSVELT / LYRICS</p>
+      <h2 id="lyrics-title">Название трека</h2>
+      <p class="lyrics-meta" id="lyrics-meta"></p>
+      <pre class="lyrics-content" id="lyrics-content"></pre>
+      <div class="modal-footer"><span>© GHOSVELT</span><span>ALL RIGHTS RESERVED</span></div>
+    </div>
+  </dialog>
+  <section class="analytics-consent" id="analytics-consent" hidden aria-label="Настройки аналитики">
+    <div class="analytics-consent-copy">
+      <strong>Аналитика GHOSVELT</strong>
+      <p>Помогите улучшить сайт: после вашего согласия учитываются посещения и действия. Общий счётчик показывает только количество уникальных браузеров и не раскрывает данные посетителей.</p>
+    </div>
+    <div class="analytics-consent-actions">
+      <button type="button" id="analytics-accept">Разрешить</button>
+      <button type="button" id="analytics-decline">Нет, спасибо</button>
+    </div>
+  </section>
+  <audio id="audio-player" preload="metadata"></audio>
 </body>
 </html>
