@@ -369,7 +369,7 @@ function storeBoolean(key, value) {
   try { localStorage.setItem(key, String(value)); } catch {}
 }
 function createSnowParticle(initial = false) {
-  const red = Math.random() < 0.08;
+  const red = Math.random() < 0.1;
   return {
     x: Math.random() * canvasWidth,
     y: initial ? Math.random() * canvasHeight : -10,
@@ -378,8 +378,8 @@ function createSnowParticle(initial = false) {
     wind: (Math.random() - .5) * .45,
     phase: Math.random() * Math.PI * 2,
     swing: Math.random() * .6 + .2,
-    alpha: Math.random() * .48 + .25,
-    color: red ? "229,25,55" : "220,226,236"
+    alpha: Math.random() * .52 + .25,
+    color: red ? "255,30,66" : "225,230,240"
   };
 }
 function resizeSnowCanvas() {
@@ -519,6 +519,27 @@ let analyticsHasTargetAction = false;
 let analyticsQueue = Promise.resolve();
 const recentAnalyticsActions = new Map();
 
+function getLocalVisitorCount(bump = false) {
+  const seenKey = "ghosvelt-seen-visitor-v1";
+  const countKey = "ghosvelt-local-visitor-count-v1";
+  let current = 1;
+  try {
+    const saved = Number(localStorage.getItem(countKey));
+    if (Number.isFinite(saved) && saved > 0) current = saved;
+    const alreadySeen = localStorage.getItem(seenKey) === "1";
+    if (bump && !alreadySeen) {
+      current += 1;
+      localStorage.setItem(seenKey, "1");
+      localStorage.setItem(countKey, String(current));
+    } else if (!localStorage.getItem(countKey)) {
+      localStorage.setItem(countKey, String(current));
+    }
+  } catch {
+    current = 1;
+  }
+  return current;
+}
+
 function randomId() {
   if (crypto.randomUUID) return crypto.randomUUID();
   return `${Date.now().toString(36)}-${crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
@@ -536,12 +557,10 @@ async function getPersistentDeviceId() {
       const agent = await FingerprintJS.load();
       const result = await agent.get();
       id = `fpjs_${result.visitorId}`;
-    } catch (error) {
-      console.warn("[GHOSVELT analytics] FingerprintJS недоступен, использую локальный ID", error);
+    } catch {
       id = randomId();
     }
-    try { localStorage.setItem(key, id); }
-    catch (error) { console.warn("[GHOSVELT analytics] Не удалось сохранить ID в localStorage", error); }
+    try { localStorage.setItem(key, id); } catch {}
   }
 
   try {
@@ -566,9 +585,7 @@ async function getPersistentDeviceId() {
       });
       db.close();
     }
-  } catch (error) {
-    console.warn("[GHOSVELT analytics] IndexedDB недоступна", error);
-  }
+  } catch {}
 
   if (!id) {
     try {
@@ -597,7 +614,7 @@ function buildIpv6Prefix(ipv6) {
   return `${parts.slice(0, Math.min(3, parts.length)).join(":")}::/48`;
 }
 
-async function fetchIpJson(url, timeoutMs = 3500) {
+async function fetchIpJson(url, timeoutMs = 2500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -624,21 +641,13 @@ async function getNetworkAndBrowserInfo() {
 
   if (v4Res && typeof v4Res.ip === "string" && v4Res.ip.includes(".")) ipv4 = v4Res.ip.trim();
   if (v6Res && typeof v6Res.ip === "string" && v6Res.ip.includes(":")) ipv6 = v6Res.ip.trim();
-  if (!ipv6) {
-    const v64Res = await fetchIpJson("https://api64.ipify.org?format=json");
-    if (v64Res && typeof v64Res.ip === "string" && v64Res.ip.includes(":")) ipv6 = v64Res.ip.trim();
-  }
-  if (!ipv4) {
-    const v4Fallback = await fetchIpJson("https://api.ipify.org?format=json");
-    if (v4Fallback && typeof v4Fallback.ip === "string" && v4Fallback.ip.includes(".")) ipv4 = v4Fallback.ip.trim();
-  }
 
   return { device_type: deviceType, browser, ipv4, ipv6, ipv6_prefix: buildIpv6Prefix(ipv6) };
 }
 
 function formatVisitorCount(target) {
   const start = Number(visitorCount?.textContent?.replace(/\D/g, "")) || 0;
-  const duration = reducedMotion ? 0 : 850;
+  const duration = reducedMotion ? 0 : 650;
   const started = performance.now();
   function frame(now) {
     const progress = duration ? Math.min(1, (now - started) / duration) : 1;
@@ -651,7 +660,11 @@ function formatVisitorCount(target) {
 
 async function loadVisitorCount() {
   if (visitorCounter) visitorCounter.hidden = false;
-  if (!ANALYTICS_ENABLED) return;
+  const fallbackCount = getLocalVisitorCount(false);
+  if (!ANALYTICS_ENABLED) {
+    formatVisitorCount(fallbackCount);
+    return;
+  }
   try {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_visitor_count`, {
       method: "POST",
@@ -660,8 +673,11 @@ async function loadVisitorCount() {
     });
     if (!response.ok) throw new Error("Count unavailable");
     const count = await response.json();
-    formatVisitorCount(Number(count) || 0);
-  } catch (error) { console.warn("[GHOSVELT analytics] Counter unavailable", error); }
+    const numeric = Number(count);
+    formatVisitorCount(Number.isFinite(numeric) && numeric > 0 ? numeric : fallbackCount);
+  } catch {
+    formatVisitorCount(fallbackCount);
+  }
 }
 
 async function sendAnalytics(action = null, elapsedSeconds = 0) {
@@ -685,9 +701,9 @@ async function sendAnalytics(action = null, elapsedSeconds = 0) {
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` },
       body: JSON.stringify(payload), keepalive: true
     });
-    if (!response.ok) throw new Error(`Analytics ${response.status}: ${await response.text()}`);
+    if (!response.ok) throw new Error(`Analytics ${response.status}`);
   };
-  analyticsQueue = analyticsQueue.then(send).catch(error => console.warn("[GHOSVELT analytics]", error));
+  analyticsQueue = analyticsQueue.then(send).catch(() => {});
   return analyticsQueue;
 }
 
@@ -705,6 +721,7 @@ function startAnalyticsSession() {
   analyticsSessionId = randomId();
   analyticsStartedAt = Date.now();
   analyticsLastSentAt = Date.now();
+  formatVisitorCount(getLocalVisitorCount(true));
   sendAnalytics(analyticsHasTargetAction ? null : { type: "Просмотр" }, 0);
   clearInterval(analyticsHeartbeat);
   analyticsHeartbeat = setInterval(() => {
@@ -727,28 +744,40 @@ function flushAnalytics() {
 
 async function initializeAnalytics() {
   if (visitorCounter) visitorCounter.hidden = false;
+  await loadVisitorCount();
+
   if (!ANALYTICS_ENABLED) {
-    console.warn("[GHOSVELT analytics] Аналитика активна только на домене " + SITE_HOSTNAME);
+    formatVisitorCount(getLocalVisitorCount(true));
     return;
   }
+
   const consentKey = "ghosvelt-analytics-consent-v1";
   const consent = localStorage.getItem(consentKey);
-  await loadVisitorCount();
   if (!consent && analyticsConsent) analyticsConsent.hidden = false;
+
   const begin = async () => {
-    analyticsConsent.hidden = true;
+    if (analyticsConsent) analyticsConsent.hidden = true;
     analyticsDeviceId = await getPersistentDeviceId();
     startAnalyticsSession();
     await loadVisitorCount();
   };
+
   $("#analytics-accept")?.addEventListener("click", () => {
-    localStorage.setItem(consentKey, "yes"); begin();
+    localStorage.setItem(consentKey, "yes");
+    begin();
   });
   $("#analytics-decline")?.addEventListener("click", () => {
     localStorage.setItem(consentKey, "no");
-    analyticsConsent.hidden = true;
+    if (analyticsConsent) analyticsConsent.hidden = true;
+    formatVisitorCount(getLocalVisitorCount(true));
   });
-  if (consent === "yes") await begin();
+
+  if (consent === "yes") {
+    await begin();
+  } else {
+    formatVisitorCount(getLocalVisitorCount(true));
+  }
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushAnalytics();
     else if (analyticsStartedAt) {
