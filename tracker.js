@@ -1,10 +1,6 @@
-/**
- * Трекер аналитики v2 с диагностикой, защитой от сбоев внешних IP-сервисов
- * и мгновенным обновлением счётчика активного времени.
- */
 (function () {
-  const SUPABASE_URL = window.SUPABASE_URL || 'https://ВАШ_ПРОЕКТ.supabase.co';
-  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'ВАШ_PUBLIC_ANON_KEY';
+  const SUPABASE_URL = window.SUPABASE_URL || 'https://panqwplywroorsdzixpf.supabase.co';
+  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_vyj2hi6-lUMmN7t6cwStVA_yqDVIHaY';
 
   const HEARTBEAT_INTERVAL_MS = 5000;     // Пинг каждые 5 секунд для живого счётчика
   const IDLE_TIMEOUT_MS = 60000;          // 60 сек без движения — пауза активного времени
