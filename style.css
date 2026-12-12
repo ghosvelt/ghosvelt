@@ -1,4 +1,4 @@
-/* GHOSVELT — Unified Locked-Zoom Neon Brutalist 2026 */
+/* GHOSVELT — Unified Static Viewport Neon Brutalist 2026 */
 :root {
   color-scheme: dark;
   --bg:#060608; --surface:#101115; --surface-light:#181a20;
@@ -9,7 +9,7 @@
   --font-heading:'Unbounded',sans-serif; --font-body:'Inter',sans-serif;
   --container:1180px; --radius:6px; --transition:200ms cubic-bezier(.22,1,.36,1);
 }
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-text-size-adjust:none;-ms-text-size-adjust:none;text-size-adjust:none}
 html{
   scroll-behavior:smooth;
   scroll-padding-top:86px;
@@ -17,9 +17,14 @@ html{
   -webkit-text-size-adjust:100%;
   -ms-text-size-adjust:100%;
   text-size-adjust:100%;
-  overscroll-behavior-x:none;
+  overscroll-behavior:none;
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
 }
 body{
+  width:100%;
+  max-width:100%;
   min-width:320px;
   min-height:100vh;
   overflow-x:hidden;
@@ -30,7 +35,9 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   touch-action:pan-y;
-  overscroll-behavior-x:none;
+  overscroll-behavior:none;
+  zoom:1;
+  transform-origin:top left;
 }
 
 .live-neon-bg{
