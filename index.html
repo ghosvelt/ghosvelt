@@ -39,7 +39,6 @@
     <span class="neon-orb orb-red"></span>
     <span class="neon-orb orb-crimson"></span>
     <span class="neon-orb orb-steel"></span>
-    <span class="neon-grid"></span>
   </div>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <div class="garland" id="garland" aria-hidden="true"></div>
@@ -59,11 +58,11 @@
         <a href="#about">Главная</a><a href="#music">Дискография</a><a href="#socials">Социальные сети</a>
       </nav>
       <div class="header-actions">
-        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="false" aria-label="Снег: выключен" title="Снег: ВЫКЛ">
-          <span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
+        <button class="effect-toggle" id="snow-toggle" type="button" aria-pressed="false" aria-label="Снег: выключен" title="Снег">
+          <span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span>
         </button>
-        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда: ВЫКЛ">
-          <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state state-off" aria-hidden="true">❌</span>
+        <button class="effect-toggle vibe-toggle" id="vibe-toggle" type="button" aria-pressed="false" aria-label="Гирлянда: выключена" title="Гирлянда">
+          <span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span>
         </button>
         <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
       </div>
@@ -75,15 +74,12 @@
 
   <main id="main">
     <section class="hero" id="about">
-      <div class="hero-glow"></div>
       <div class="container hero-content">
         <div class="edition-badge"><span class="badge-dot"></span> NEW YEAR EDITION • NEON 2026</div>
         <p class="eyebrow">Независимый музыкальный артист</p>
         <h1 class="hero-title">GHOSVELT<span class="accent">.</span></h1>
         <p class="hero-description" id="hero-description">с бескомпромиссным звуком и прямой лирикой. В эпоху пластиковой музыки этот исполнитель держит марку живых эмоций и суровой подачи. Здесь не привыкли ходить вокруг да около и подстраиваться под тренды. Это звук, в котором чувствуется настоящий вес, и тексты, за которыми стоит реальный жизненный опыт. Без цензуры, без чужих правил, на своих условиях</p>
-        <div class="platform-divider hero-divider" aria-hidden="true"></div>
       </div>
-      <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">↓</span></div>
     </section>
 
     <section class="music-section section" id="music">
@@ -127,9 +123,8 @@
     <div class="container footer-inner">
       <a href="#" class="footer-logo">GHOSVELT<span>.</span></a>
       <div class="footer-legal">
-        <div class="visitor-counter" id="visitor-counter" aria-live="polite">
-          <span class="visitor-counter-dot"></span>
-          <span class="visitor-counter-label">УНИКАЛЬНЫЕ ПОСЕТИТЕЛИ</span>
+        <div class="visitor-counter" id="visitor-counter" aria-live="polite" aria-label="Уникальные посетители">
+          <span class="visitor-icon" aria-hidden="true">👤</span>
           <strong id="visitor-count">1</strong>
         </div>
         <p class="footer-copyright">© <span id="current-year">2026</span> ALL RIGHTS RESERVED</p>
