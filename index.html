@@ -76,7 +76,15 @@
     <section class="hero" id="about">
       <div class="container hero-content">
         <div class="hero-top-row">
-          <div class="edition-badge"><span class="badge-dot"></span> NEW YEAR EDITION • NEON 2026</div>
+          <div class="edition-badge" aria-label="Всех с наступающими новогодними праздниками">
+            <span class="badge-dot"></span>
+            <div class="marquee-viewport">
+              <div class="marquee-track">
+                <span class="marquee-item">✨ Всех с наступающими новогодними праздниками • NEW YEAR EDITION • NEON 2026 ✨</span>
+                <span class="marquee-item" aria-hidden="true">✨ Всех с наступающими новогодними праздниками • NEW YEAR EDITION • NEON 2026 ✨</span>
+              </div>
+            </div>
+          </div>
           <div class="visitor-counter" id="visitor-counter" aria-live="polite" aria-label="Уникальные посетители">
             <span class="visitor-icon" aria-hidden="true">👤</span>
             <strong id="visitor-count">1</strong>
@@ -137,7 +145,7 @@
     <div class="container footer-inner">
       <a href="#header" class="footer-logo">GHOSVELT<span>.</span></a>
       <p class="footer-copyright">© <span id="current-year">2026</span> ALL RIGHTS RESERVED</p>
-      <button type="button" id="back-to-top" class="back-to-top" aria-label="Наверх" title="Наверх">↑</button>
+      <span class="footer-spacer" aria-hidden="true"></span>
     </div>
   </footer>
 
