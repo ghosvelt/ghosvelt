@@ -800,3 +800,188 @@ function initializeApp() {
   console.info(`[GHOSVELT] Website initialized. Tracks: ${TRACKS_DATA.length}`);
 }
 initializeApp();
+
+
+// --- Эффект салюта при нажатии на GHOSVELT ---
+(() => {
+  const fwCanvas = document.getElementById("fireworks-canvas");
+  const fwCtx = fwCanvas ? fwCanvas.getContext("2d") : null;
+  const particles = [];
+  const sparks = [];
+  let fwRaf = 0;
+
+  function resizeFwCanvas() {
+    if (!fwCanvas || !fwCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fwCanvas.width = Math.floor(window.innerWidth * dpr);
+    fwCanvas.height = Math.floor(window.innerHeight * dpr);
+    fwCanvas.style.width = `${window.innerWidth}px`;
+    fwCanvas.style.height = `${window.innerHeight}px`;
+    fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  resizeFwCanvas();
+  window.addEventListener("resize", resizeFwCanvas, { passive: true });
+
+  const palette = ["#ff1e42", "#ff5470", "#ffffff", "#ffd166", "#25f4ee", "#ff8ea0"];
+
+  function spawnBurst(cx, cy, count = 46) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const speed = 2.2 + Math.random() * 6.2;
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.1,
+        alpha: 1,
+        decay: 0.015 + Math.random() * 0.016,
+        size: 2 + Math.random() * 2.6,
+        color,
+        trail: []
+      });
+    }
+    for (let j = 0; j < 14; j++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 1 + Math.random() * 3.5;
+      sparks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        life: 1,
+        color: "#ffffff"
+      });
+    }
+    if (!fwRaf) {
+      fwRaf = requestAnimationFrame(stepFireworks);
+    }
+  }
+
+  function triggerFireworks(clientX, clientY) {
+    if (!fwCanvas || !fwCtx) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const x0 = typeof clientX === "number" && clientX > 0 ? clientX : w * 0.5;
+    const y0 = typeof clientY === "number" && clientY > 0 ? clientY : h * 0.35;
+
+    spawnBurst(x0, y0, 52);
+    setTimeout(() => spawnBurst(Math.min(w * 0.85, Math.max(w * 0.15, x0 + (Math.random() - 0.5) * 220)), Math.min(h * 0.7, Math.max(h * 0.16, y0 - 70)), 38), 140);
+    setTimeout(() => spawnBurst(Math.min(w * 0.85, Math.max(w * 0.15, x0 + (Math.random() - 0.5) * 240)), Math.min(h * 0.72, Math.max(h * 0.18, y0 - 40)), 38), 280);
+  }
+
+  function stepFireworks() {
+    if (!fwCtx || !fwCanvas) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    fwCtx.clearRect(0, 0, w, h);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.trail.push({ x: p.x, y: p.y, a: p.alpha });
+      if (p.trail.length > 6) p.trail.shift();
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.085;
+      p.vx *= 0.985;
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      for (let t = 0; t < p.trail.length; t++) {
+        const tr = p.trail[t];
+        fwCtx.save();
+        fwCtx.globalAlpha = Math.max(0, tr.a * ((t + 1) / p.trail.length) * 0.45);
+        fwCtx.fillStyle = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(tr.x, tr.y, p.size * 0.65, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      fwCtx.save();
+      fwCtx.globalAlpha = Math.max(0, p.alpha);
+      fwCtx.fillStyle = p.color;
+      fwCtx.shadowColor = p.color;
+      fwCtx.shadowBlur = 14;
+      fwCtx.beginPath();
+      fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fwCtx.fill();
+      fwCtx.restore();
+    }
+
+    for (let j = sparks.length - 1; j >= 0; j--) {
+      const s = sparks[j];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.05;
+      s.life -= 0.032;
+      if (s.life <= 0) {
+        sparks.splice(j, 1);
+        continue;
+      }
+      fwCtx.save();
+      fwCtx.globalAlpha = Math.max(0, s.life);
+      fwCtx.fillStyle = s.color;
+      fwCtx.beginPath();
+      fwCtx.arc(s.x, s.y, 1.6, 0, Math.PI * 2);
+      fwCtx.fill();
+      fwCtx.restore();
+    }
+
+    if (particles.length > 0 || sparks.length > 0) {
+      fwRaf = requestAnimationFrame(stepFireworks);
+    } else {
+      fwCtx.clearRect(0, 0, w, h);
+      fwRaf = 0;
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const ghosveltEl = target.closest(
+      "#footer-ghosvelt-btn, .hero-title, .logo, [data-firework-trigger], .track-card, .player-bar, .modal-inner"
+    );
+    if (!ghosveltEl) return;
+
+    const textSample = (ghosveltEl.textContent || "").toUpperCase();
+    const isExplicitTrigger = ghosveltEl.matches("#footer-ghosvelt-btn, .hero-title, .logo, [data-firework-trigger]");
+    if (isExplicitTrigger || textSample.includes("GHOSVELT")) {
+      triggerFireworks(event.clientX, event.clientY);
+    }
+  }, { passive: true });
+})();
+
+// --- Блокировка масштабирования экрана на всех устройствах ---
+(() => {
+  const preventZoom = (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  };
+  document.addEventListener("wheel", preventZoom, { passive: false });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0")) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+  document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+  document.addEventListener("gestureend", (e) => e.preventDefault(), { passive: false });
+
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 280) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+})();

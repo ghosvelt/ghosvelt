@@ -1,4 +1,4 @@
-/* GHOSVELT — Unified Responsive Neon Brutalist 2026 */
+/* GHOSVELT — Unified Locked-Zoom Neon Brutalist 2026 */
 :root {
   color-scheme: dark;
   --bg:#060608; --surface:#101115; --surface-light:#181a20;
@@ -10,12 +10,27 @@
   --container:1180px; --radius:6px; --transition:200ms cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:86px;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:86px;
+  touch-action:pan-y;
+  -webkit-text-size-adjust:100%;
+  -ms-text-size-adjust:100%;
+  text-size-adjust:100%;
+  overscroll-behavior-x:none;
+}
 body{
-  min-width:320px;min-height:100vh;overflow-x:hidden;position:relative;
-  background:#060608;color:var(--white);font-family:var(--font-body);
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  touch-action:pan-x pan-y
+  min-width:320px;
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+  background:#060608;
+  color:var(--white);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  touch-action:pan-y;
+  overscroll-behavior-x:none;
 }
 
 /* Плавный переливающийся неоновый фон без резких границ */
@@ -73,6 +88,7 @@ img{display:block;max-width:100%}
 .skip-link{position:fixed;top:10px;left:10px;z-index:1000;padding:12px 18px;background:var(--red);color:white;transform:translateY(-150%)}
 .skip-link:focus{transform:translateY(0)}
 #snow-canvas{position:fixed;inset:0;z-index:20;width:100%;height:100%;pointer-events:none}
+#fireworks-canvas{position:fixed;inset:0;z-index:180;width:100%;height:100%;pointer-events:none}
 
 .section-bar{
   width:min(var(--container),calc(100% - 40px));
@@ -85,7 +101,7 @@ img{display:block;max-width:100%}
 /* Хедер */
 .header{position:sticky;top:0;z-index:100;background:rgba(6,6,9,.86);border-bottom:1px solid rgba(255,30,66,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .header-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.logo{display:inline-flex;align-items:center;font-family:var(--font-heading);font-size:19px;font-weight:900;letter-spacing:-1.5px;white-space:nowrap;flex-shrink:0}
+.logo{display:inline-flex;align-items:center;font-family:var(--font-heading);font-size:19px;font-weight:900;letter-spacing:-1.5px;white-space:nowrap;flex-shrink:0;cursor:pointer}
 .logo-g{position:relative;display:inline-block;color:var(--white)}
 .santa-hat{position:absolute;width:30px;height:24px;top:-18px;left:-7px;transform:rotate(-12deg);overflow:visible;filter:drop-shadow(0 0 8px rgba(255,30,66,.5))}
 .desktop-nav{display:flex;align-items:center;gap:28px}
@@ -180,7 +196,7 @@ img{display:block;max-width:100%}
 .visitor-counter[hidden],.analytics-consent[hidden]{display:none}
 .visitor-icon{font-size:12px;line-height:1}
 .visitor-counter strong{color:#fff;font-family:var(--font-heading);font-size:11px;font-variant-numeric:tabular-nums}
-.hero-title{font-family:var(--font-heading);font-size:clamp(44px,9vw,108px);font-weight:900;line-height:1.12;letter-spacing:-.08em;overflow-wrap:anywhere}
+.hero-title{font-family:var(--font-heading);font-size:clamp(44px,9vw,108px);font-weight:900;line-height:1.12;letter-spacing:-.08em;overflow-wrap:anywhere;cursor:pointer;user-select:none}
 .hero-description{max-width:760px;margin-inline:auto;color:var(--gray);font-size:clamp(13px,1.7vw,16px);line-height:1.75;white-space:pre-line}
 .hero-quick-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:4px}
 .hero-cta-btn{
@@ -327,24 +343,53 @@ img{display:block;max-width:100%}
 .brand-youtube-music{color:#ff5264}
 .brand-spotify{color:#35cf78}
 
-/* Единый центрированный футер на всех устройствах: GHOSVELT. • © 2026 ALL RIGHTS RESERVED */
+/* Единый центрированный футер на всех устройствах: GHOSVELT. (большими буквами как в шапке/герое) • © 2026 ALL RIGHTS RESERVED */
 .footer{position:relative;z-index:25;border-top:1px solid rgba(255,30,66,.25);background:rgba(9,10,14,.92)}
 .footer-inner{
-  min-height:66px;
+  min-height:68px;
   display:flex;
   align-items:center;
   justify-content:center;
   text-align:center;
 }
 .footer-copyright{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
   color:var(--frost);
   font-family:var(--font-body);
   font-size:11px;
   font-weight:600;
   letter-spacing:1.1px;
-  white-space:nowrap;
   text-align:center;
 }
+.footer-brand-btn{
+  display:inline-flex;
+  align-items:center;
+  background:none;
+  border:none;
+  padding:0;
+  color:var(--white);
+  font-family:var(--font-heading);
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:-.05em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:transform var(--transition),text-shadow var(--transition);
+  text-shadow:0 0 14px rgba(255,30,66,.28);
+}
+.footer-brand-btn:hover{
+  transform:translateY(-1px) scale(1.03);
+  text-shadow:0 0 22px rgba(255,30,66,.7);
+}
+.footer-brand-btn .accent{
+  color:var(--red);
+  text-shadow:0 0 18px rgba(255,30,66,.65);
+}
+.footer-sep{color:var(--red);font-weight:800}
 
 .player-bar{position:fixed;z-index:150;left:0;right:0;bottom:0;padding:11px 0;background:rgba(11,12,16,.96);border-top:1px solid rgba(255,30,66,.38);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .player-bar[hidden]{display:none}
@@ -406,7 +451,8 @@ img{display:block;max-width:100%}
   .track-info{padding:11px 10px}.track-title{font-size:11px;min-height:32px}.track-meta{font-size:8px}
   .track-card-actions{gap:5px;margin-top:10px}.track-action{font-size:8px;min-height:32px}.track-play-overlay{width:36px;height:36px}
   .social-grid,.platform-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .footer-copyright{font-size:9px;letter-spacing:.7px}
+  .footer-copyright{font-size:9px;letter-spacing:.7px;gap:6px}
+  .footer-brand-btn{font-size:12px}
   .player-bar{padding:10px 0}.player-inner{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
   .player-cover{width:37px;height:37px}.player-progress{grid-column:1/-1;grid-row:2;gap:8px}
   .player-controls{grid-column:2;grid-row:1}.player-close{grid-column:3;grid-row:1}
@@ -415,7 +461,7 @@ img{display:block;max-width:100%}
   .analytics-consent-actions{flex-direction:row}
   .analytics-consent-actions button{flex:1}
 }
-@media(max-width:370px){.container{width:calc(100% - 22px)}.track-grid{gap:8px}.track-info{padding:10px 8px}.track-action{font-size:7px}.footer-copyright{font-size:8px;letter-spacing:.4px}}
+@media(max-width:370px){.container{width:calc(100% - 22px)}.track-grid{gap:8px}.track-info{padding:10px 8px}.track-action{font-size:7px}.footer-copyright{font-size:8px;letter-spacing:.4px}.footer-brand-btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#snow-canvas,.live-neon-bg{display:none}}
 
 .lyrics-content { touch-action: pan-y; }
