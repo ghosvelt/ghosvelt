@@ -29,7 +29,7 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function initializeSiteConfig() {
   $("#hero-description").textContent = SITE_CONFIG.description;
-  $("#current-year").textContent = new Date().getFullYear();
+  const yearEl = $("#current-year"); if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   const songCount = TRACKS_DATA.length;
   trackCount.textContent = String(songCount).padStart(2, "0");
   const countLabel = $("#track-count-label");
@@ -427,6 +427,14 @@ function stopSnow() {
   snowContext?.clearRect(0, 0, canvasWidth, canvasHeight);
   if (snowCanvas) snowCanvas.style.display = "none";
 }
+function updateSnowButton() {
+  if (!snowToggle) return;
+  snowToggle.setAttribute("aria-pressed", String(snowEnabled));
+  snowToggle.classList.toggle("is-on", snowEnabled);
+  snowToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state ${snowEnabled ? "state-on" : "state-off"}" aria-hidden="true">${snowEnabled ? "✅" : "❌"}</span>`;
+  snowToggle.setAttribute("aria-label", `Снег: ${snowEnabled ? "включён" : "выключен"}`);
+  snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
+}
 function initializeSnow() {
   const saved = getStoredBoolean("ghosvelt-snow", !reducedMotion);
   if (saved && snowContext) startSnow(); else stopSnow();
@@ -449,6 +457,16 @@ function createGarland() {
     bulb.style.animationDelay = `${Math.random() * 1.5}s`;
     garland.appendChild(bulb);
   }
+}
+function setGarland(enabled) {
+  if (!garland || !vibeToggle) return;
+  garland.classList.toggle("active", enabled);
+  vibeToggle.setAttribute("aria-pressed", String(enabled));
+  vibeToggle.classList.toggle("is-on", enabled);
+  vibeToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state ${enabled ? "state-on" : "state-off"}" aria-hidden="true">${enabled ? "✅" : "❌"}</span>`;
+  vibeToggle.setAttribute("aria-label", `Гирлянда: ${enabled ? "включена" : "выключена"}`);
+  vibeToggle.title = `Гирлянда: ${enabled ? "ВКЛ" : "ВЫКЛ"}`;
+  storeBoolean("ghosvelt-vibe", enabled);
 }
 function initializeGarland() {
   createGarland();
@@ -782,23 +800,3 @@ function initializeApp() {
   console.info(`[GHOSVELT] Website initialized. Tracks: ${TRACKS_DATA.length}`);
 }
 initializeApp();
-
-function updateSnowButton() {
-  if (!snowToggle) return;
-  snowToggle.setAttribute("aria-pressed", String(snowEnabled));
-  snowToggle.classList.toggle("is-on", snowEnabled);
-  snowToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">❄️</span>`;
-  snowToggle.setAttribute("aria-label", snowEnabled ? "Снег включён" : "Снег выключен");
-  snowToggle.title = snowEnabled ? "Снег включён" : "Снег выключен";
-}
-
-function setGarland(enabled) {
-  if (!garland || !vibeToggle) return;
-  garland.classList.toggle("active", enabled);
-  vibeToggle.setAttribute("aria-pressed", String(enabled));
-  vibeToggle.classList.toggle("is-on", enabled);
-  vibeToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">💡</span>`;
-  vibeToggle.setAttribute("aria-label", enabled ? "Гирлянда включена" : "Гирлянда выключена");
-  vibeToggle.title = enabled ? "Гирлянда включена" : "Гирлянда выключена";
-  storeBoolean("ghosvelt-vibe", enabled);
-}
