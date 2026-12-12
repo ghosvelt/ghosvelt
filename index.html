@@ -45,7 +45,7 @@
 
   <header class="header" id="header">
     <div class="container header-inner">
-      <a class="logo" href="#" aria-label="Главная">
+      <a class="logo" href="#about" aria-label="Главная">
         <span class="logo-g">G
           <svg class="santa-hat" viewBox="0 0 52 38" aria-hidden="true">
             <path d="M5 28 C10 9 25 1 43 7 L37 22 C26 15 15 19 5 28Z" fill="#ff1e42"/>
@@ -75,12 +75,20 @@
   <main id="main">
     <section class="hero" id="about">
       <div class="container hero-content">
-        <div class="edition-badge"><span class="badge-dot"></span> NEW YEAR EDITION • NEON 2026</div>
+        <div class="hero-top-row">
+          <div class="edition-badge"><span class="badge-dot"></span> NEW YEAR EDITION • NEON 2026</div>
+          <div class="visitor-counter" id="visitor-counter" aria-live="polite" aria-label="Уникальные посетители">
+            <span class="visitor-icon" aria-hidden="true">👤</span>
+            <strong id="visitor-count">1</strong>
+          </div>
+        </div>
         <p class="eyebrow">Независимый музыкальный артист</p>
         <h1 class="hero-title">GHOSVELT<span class="accent">.</span></h1>
         <p class="hero-description" id="hero-description">с бескомпромиссным звуком и прямой лирикой. В эпоху пластиковой музыки этот исполнитель держит марку живых эмоций и суровой подачи. Здесь не привыкли ходить вокруг да около и подстраиваться под тренды. Это звук, в котором чувствуется настоящий вес, и тексты, за которыми стоит реальный жизненный опыт. Без цензуры, без чужих правил, на своих условиях</p>
       </div>
     </section>
+
+    <div class="section-bar" aria-hidden="true"></div>
 
     <section class="music-section section" id="music">
       <div class="container">
@@ -99,6 +107,8 @@
         <div class="track-grid" id="track-grid"><div class="loading-state">ЗАГРУЗКА...</div></div>
       </div>
     </section>
+
+    <div class="section-bar" aria-hidden="true"></div>
 
     <section class="social-section section" id="socials">
       <div class="container">
@@ -121,15 +131,9 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <a href="#" class="footer-logo">GHOSVELT<span>.</span></a>
-      <div class="footer-legal">
-        <div class="visitor-counter" id="visitor-counter" aria-live="polite" aria-label="Уникальные посетители">
-          <span class="visitor-icon" aria-hidden="true">👤</span>
-          <strong id="visitor-count">1</strong>
-        </div>
-        <p class="footer-copyright">© <span id="current-year">2026</span> ALL RIGHTS RESERVED</p>
-      </div>
-      <a href="#header" class="back-to-top" aria-label="Наверх">↑</a>
+      <a href="#about" class="footer-logo">GHOSVELT<span>.</span></a>
+      <p class="footer-copyright">© <span id="current-year">2026</span> ALL RIGHTS RESERVED</p>
+      <button type="button" id="back-to-top" class="back-to-top" aria-label="Наверх">↑</button>
     </div>
   </footer>
 

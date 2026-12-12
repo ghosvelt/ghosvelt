@@ -431,9 +431,9 @@ function updateSnowButton() {
   if (!snowToggle) return;
   snowToggle.setAttribute("aria-pressed", String(snowEnabled));
   snowToggle.classList.toggle("is-on", snowEnabled);
-  snowToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span>`;
+  snowToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">❄️</span><span class="toggle-label">Снег</span><span class="toggle-state ${snowEnabled ? "state-on" : "state-off"}" aria-hidden="true">${snowEnabled ? "✅" : "❌"}</span>`;
   snowToggle.setAttribute("aria-label", `Снег: ${snowEnabled ? "включён" : "выключен"}`);
-  snowToggle.title = `Снег`;
+  snowToggle.title = `Снег: ${snowEnabled ? "ВКЛ" : "ВЫКЛ"}`;
 }
 function initializeSnow() {
   const saved = getStoredBoolean("ghosvelt-snow", !reducedMotion);
@@ -463,9 +463,9 @@ function setGarland(enabled) {
   garland.classList.toggle("active", enabled);
   vibeToggle.setAttribute("aria-pressed", String(enabled));
   vibeToggle.classList.toggle("is-on", enabled);
-  vibeToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span>`;
+  vibeToggle.innerHTML = `<span class="toggle-icon" aria-hidden="true">💡</span><span class="toggle-label">Гирлянда</span><span class="toggle-state ${enabled ? "state-on" : "state-off"}" aria-hidden="true">${enabled ? "✅" : "❌"}</span>`;
   vibeToggle.setAttribute("aria-label", `Гирлянда: ${enabled ? "включена" : "выключена"}`);
-  vibeToggle.title = `Гирлянда`;
+  vibeToggle.title = `Гирлянда: ${enabled ? "ВКЛ" : "ВЫКЛ"}`;
   storeBoolean("ghosvelt-vibe", enabled);
 }
 function initializeGarland() {
@@ -801,20 +801,9 @@ function initializeApp() {
 }
 initializeApp();
 
-function lockPageZoom() {
-  let lastTouchEnd = 0;
-  document.addEventListener("touchend", event => {
-    const now = Date.now();
-    if (now - lastTouchEnd <= 300) {
-      event.preventDefault();
-    }
-    lastTouchEnd = now;
-  }, { passive: false });
-  document.addEventListener("gesturestart", event => event.preventDefault(), { passive: false });
-  document.addEventListener("gesturechange", event => event.preventDefault(), { passive: false });
-  document.addEventListener("gestureend", event => event.preventDefault(), { passive: false });
-  window.addEventListener("wheel", event => {
-    if (event.ctrlKey || event.metaKey) event.preventDefault();
-  }, { passive: false });
-}
-lockPageZoom();
+const backToTopBtn = $("#back-to-top");
+backToTopBtn?.addEventListener("click", event => {
+  event.preventDefault();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.documentElement.scrollTop = document.documentElement.scrollTop;
+});
