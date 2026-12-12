@@ -802,6 +802,53 @@ function initializeApp() {
 initializeApp();
 
 
+// --- Мульти-объявления в бегущей строке (сейчас 2, легко расширить до 7+) ---
+(() => {
+  const MARQUEE_ANNOUNCEMENTS = [
+    "✨ Всех с наступающими новогодними праздниками • NEW YEAR EDITION • NEON 2026",
+    "🔥 Все треки и альбомы уже доступны в дискографии — слушай и читай тексты"
+    // Добавляйте следующие объявления сюда (до 7 и более):
+    // "🎧 Новый сингл уже на всех музыкальных площадках",
+    // "⚡ Подписывайся на Telegram и TikTok GHOSVELT — бэкстейдж и релизы первым",
+    // "💿 Полные альбомы и треки — удобный поиск по каталогу ниже",
+    // "❄️ Включай снег и гирлянду в шапке сайта для праздничного вайба",
+    // "🖤 Независимый звук и честная лирика без компромиссов"
+  ];
+  const MARQUEE_SEPARATOR = "⚡";
+
+  const trackEl = document.getElementById("marquee-track");
+  if (!trackEl || !Array.isArray(MARQUEE_ANNOUNCEMENTS) || MARQUEE_ANNOUNCEMENTS.length === 0) return;
+
+  const cleanItems = MARQUEE_ANNOUNCEMENTS.map((t) => String(t).trim()).filter(Boolean);
+  if (!cleanItems.length) return;
+
+  const buildCycleFragment = (isDuplicate) => {
+    const frag = document.createDocumentFragment();
+    cleanItems.forEach((msg, idx) => {
+      const span = document.createElement("span");
+      span.className = "marquee-item";
+      span.textContent = msg;
+      if (isDuplicate) span.setAttribute("aria-hidden", "true");
+      frag.appendChild(span);
+
+      const sep = document.createElement("span");
+      sep.className = "marquee-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = MARQUEE_SEPARATOR;
+      frag.appendChild(sep);
+    });
+    return frag;
+  };
+
+  trackEl.innerHTML = "";
+  trackEl.appendChild(buildCycleFragment(false));
+  trackEl.appendChild(buildCycleFragment(true));
+
+  const totalChars = cleanItems.join(" ").length;
+  const durationSec = Math.max(14, Math.min(48, Math.round(totalChars * 0.14 + cleanItems.length * 2)));
+  trackEl.style.setProperty("--marquee-duration", `${durationSec}s`);
+})();
+
 // --- Эффект салюта только при нажатии на GHOSVELT на главном экране ---
 (() => {
   const fwCanvas = document.getElementById("fireworks-canvas");

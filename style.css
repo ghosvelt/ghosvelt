@@ -148,12 +148,12 @@ img{display:block;max-width:100%}
 .hero{position:relative;display:flex;align-items:center}
 .hero-content{width:min(var(--container),calc(100% - 40px));padding-top:24px;padding-bottom:28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .hero-top-row{
-  width:100%;max-width:660px;
+  width:100%;max-width:680px;
   display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;
 }
 
 .edition-badge{
-  flex:1 1 auto;min-width:0;max-width:560px;
+  flex:1 1 auto;min-width:0;max-width:580px;
   height:36px;padding:0 13px;
   display:inline-flex;align-items:center;gap:9px;
   background:linear-gradient(90deg,rgba(255,30,66,.22),rgba(142,8,31,.26),rgba(255,30,66,.22));
@@ -173,18 +173,29 @@ img{display:block;max-width:100%}
 }
 .marquee-viewport{
   position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
-  mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,black 7%,black 93%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 7%,black 93%,transparent);
 }
 .marquee-track{
   display:inline-flex;align-items:center;white-space:nowrap;
   will-change:transform;
-  animation:neonMarquee 13s linear infinite;
+  animation:neonMarquee var(--marquee-duration,22s) linear infinite;
+}
+.edition-badge:hover .marquee-track{
+  animation-play-state:paused;
 }
 .marquee-item{
-  padding-right:32px;
   color:#fff;
   text-shadow:0 0 10px rgba(255,30,66,.65);
+}
+.marquee-sep{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 14px;
+  color:var(--red);
+  font-size:11px;
+  text-shadow:0 0 10px rgba(255,30,66,.85);
 }
 @keyframes neonMarquee{
   0%{transform:translate3d(0,0,0)}
