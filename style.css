@@ -33,7 +33,6 @@ body{
   overscroll-behavior-x:none;
 }
 
-/* Плавный переливающийся неоновый фон без резких границ */
 .live-neon-bg{
   position:fixed;inset:-22%;z-index:0;pointer-events:none;overflow:visible;
   background:
@@ -98,7 +97,6 @@ img{display:block;max-width:100%}
   box-shadow:0 0 12px rgba(255,30,66,.22);
 }
 
-/* Хедер */
 .header{position:sticky;top:0;z-index:100;background:rgba(6,6,9,.86);border-bottom:1px solid rgba(255,30,66,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .header-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .logo{display:inline-flex;align-items:center;font-family:var(--font-heading);font-size:19px;font-weight:900;letter-spacing:-1.5px;white-space:nowrap;flex-shrink:0;cursor:pointer}
@@ -109,7 +107,6 @@ img{display:block;max-width:100%}
 .desktop-nav a:hover,.mobile-nav a:hover{color:var(--white);text-shadow:0 0 12px var(--red-glow)}
 .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 
-/* Только эмодзи: серая обводка когда выключено, красное свечение и обводка когда включено */
 .effect-toggle{
   width:40px;height:40px;padding:0;
   display:inline-flex;align-items:center;justify-content:center;
@@ -140,7 +137,6 @@ img{display:block;max-width:100%}
 .mobile-nav{display:none;padding:14px 20px 18px;border-top:1px solid var(--border);background:rgba(10,11,15,.96)}
 .mobile-nav.open{display:flex;flex-direction:column;gap:14px}
 
-/* Герой: бегущая строка и счётчик строго в одну линию */
 .hero{position:relative;display:flex;align-items:center}
 .hero-content{width:min(var(--container),calc(100% - 40px));padding-top:24px;padding-bottom:28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .hero-top-row{
@@ -198,24 +194,7 @@ img{display:block;max-width:100%}
 .visitor-counter strong{color:#fff;font-family:var(--font-heading);font-size:11px;font-variant-numeric:tabular-nums}
 .hero-title{font-family:var(--font-heading);font-size:clamp(44px,9vw,108px);font-weight:900;line-height:1.12;letter-spacing:-.08em;overflow-wrap:anywhere;cursor:pointer;user-select:none}
 .hero-description{max-width:760px;margin-inline:auto;color:var(--gray);font-size:clamp(13px,1.7vw,16px);line-height:1.75;white-space:pre-line}
-.hero-quick-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:4px}
-.hero-cta-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:42px;padding:10px 20px;border-radius:5px;
-  background:var(--red);border:1px solid #ff5470;color:#fff;
-  font-size:11px;font-weight:700;letter-spacing:.4px;
-  box-shadow:0 0 20px rgba(255,30,66,.35);transition:var(--transition)
-}
-.hero-cta-btn:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(255,30,66,.55)}
-.hero-ghost-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:42px;padding:10px 18px;border-radius:5px;
-  background:rgba(168,174,184,.06);border:1px solid var(--steel);color:var(--frost);
-  font-size:11px;font-weight:700;letter-spacing:.4px;transition:var(--transition)
-}
-.hero-ghost-btn:hover{border-color:#939bb0;color:#fff;background:rgba(168,174,184,.12)}
 
-/* Дискография: заголовок и количество по центру, как Социальные сети и Площадки */
 .music-section{padding:32px 0}
 .section-heading{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:20px;margin-bottom:22px;width:100%}
 .discography-heading{
@@ -303,7 +282,6 @@ img{display:block;max-width:100%}
 .album-track-heading span{color:var(--red);font-size:9px;font-weight:800;letter-spacing:2px}
 .album-track-heading h3{font-family:var(--font-heading);font-size:17px}
 
-/* Соцсети и площадки */
 .social-section{padding:32px 0}
 .social-heading{justify-content:center;text-align:center;margin-bottom:14px}
 .social-title-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -343,7 +321,6 @@ img{display:block;max-width:100%}
 .brand-youtube-music{color:#ff5264}
 .brand-spotify{color:#35cf78}
 
-/* Единый центрированный футер на всех устройствах: GHOSVELT. (большими буквами как в шапке/герое) • © 2026 ALL RIGHTS RESERVED */
 .footer{position:relative;z-index:25;border-top:1px solid rgba(255,30,66,.25);background:rgba(9,10,14,.92)}
 .footer-inner{
   min-height:68px;
@@ -384,10 +361,6 @@ img{display:block;max-width:100%}
 .footer-brand-btn:hover{
   transform:translateY(-1px) scale(1.03);
   text-shadow:0 0 22px rgba(255,30,66,.7);
-}
-.footer-brand-btn .accent{
-  color:var(--red);
-  text-shadow:0 0 18px rgba(255,30,66,.65);
 }
 .footer-sep{color:var(--red);font-weight:800}
 
