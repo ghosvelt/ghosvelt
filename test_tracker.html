@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проверка трекера и Supabase</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; max-width: 720px; }
+    .counter { font-size: 32px; font-weight: 700; color: #6ee7b7; margin: 10px 0; font-family: monospace; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; margin-right: 8px; }
+    pre { background: #090d16; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Диагностика счётчика и отправки в Supabase</h2>
+    <div>Активное время: <span id="active-time-counter" class="counter">00:00</span></div>
+    <button onclick="window.trackSiteAction('Текст: Криворожанин').then(showLog)">Отправить действие</button>
+    <button onclick="window.svForceSync().then(showLog)">Прибавить 1 сек и отправить</button>
+    <pre id="diag">Ожидание ответа от Supabase...</pre>
+  </div>
+
+  <!-- Вставьте свои ключи перед подключением tracker.js -->
+  <script>
+    window.SUPABASE_URL = 'https://ВАШ_ПРОЕКТ.supabase.co';
+    window.SUPABASE_ANON_KEY = 'ВАШ_PUBLIC_ANON_KEY';
+  </script>
+  <script src="./tracker.js"></script>
+  <script>
+    const diag = document.getElementById('diag');
+    function showLog(res) {
+      diag.textContent = JSON.stringify(res, null, 2);
+    }
+    window.addEventListener('sv:synced', (e) => showLog(e.detail));
+  </script>
+</body>
+</html>

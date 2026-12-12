@@ -1,59 +1,78 @@
 /**
- * Умный трекер аналитики с защитой от накрутки (F5, боты, фоновые вкладки)
- * Собирает IPv4 + IPv6, склеивает браузеры одного устройства и считает только активное время.
+ * Трекер аналитики v2 с диагностикой, защитой от сбоев внешних IP-сервисов
+ * и мгновенным обновлением счётчика активного времени.
  */
-
 (function () {
-  // === НАСТРОЙКИ SUPABASE (вставьте свои данные проекта) ===
-  const SUPABASE_URL = 'https://ВАШ_ПРОЕКТ.supabase.co';
-  const SUPABASE_ANON_KEY = 'ВАШ_PUBLIC_ANON_KEY';
+  const SUPABASE_URL = window.SUPABASE_URL || 'https://ВАШ_ПРОЕКТ.supabase.co';
+  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'ВАШ_PUBLIC_ANON_KEY';
 
-  const HEARTBEAT_INTERVAL_MS = 10000; // Пинг каждые 10 секунд
-  const IDLE_TIMEOUT_MS = 30000;       // Считаем неактивным, если нет действий 30 сек
-  const SESSION_WINDOW_MS = 30 * 60 * 1000; // 30 минут окна сессии (защита от F5)
+  const HEARTBEAT_INTERVAL_MS = 5000;     // Пинг каждые 5 секунд для живого счётчика
+  const IDLE_TIMEOUT_MS = 60000;          // 60 сек без движения — пауза активного времени
+  const SESSION_WINDOW_MS = 30 * 60 * 1000;
 
   let lastUserActivity = Date.now();
   let lastHeartbeatSent = Date.now();
+  let totalActiveSeconds = Number(localStorage.getItem('sv_local_seconds') || 0);
   let cachedGeo = null;
 
-  // 1. Генерация/получение device_id (сохраняется в localStorage)
+  function emitCounterUpdate(serverTotalSeconds) {
+    if (typeof serverTotalSeconds === 'number') {
+      totalActiveSeconds = serverTotalSeconds;
+      localStorage.setItem('sv_local_seconds', String(totalActiveSeconds));
+    }
+    const mins = String(Math.floor(totalActiveSeconds / 60)).padStart(2, '0');
+    const secs = String(totalActiveSeconds % 60).padStart(2, '0');
+    const formatted = `${mins}:${secs}`;
+
+    window.dispatchEvent(new CustomEvent('sv:counter', {
+      detail: { totalSeconds: totalActiveSeconds, formatted }
+    }));
+
+    // Если на странице есть элемент с id="active-time-counter" — обновляем автоматически
+    const el = document.getElementById('active-time-counter');
+    if (el) el.textContent = formatted;
+  }
+
   function getDeviceId() {
     let id = localStorage.getItem('sv_device_id');
     if (!id) {
-      id = 'dev_' + crypto.randomUUID();
+      id = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
       localStorage.setItem('sv_device_id', id);
     }
     return id;
   }
 
-  // 2. Устойчивый отпечаток железа/экрана (одинаковый для Chrome и Samsung Internet на одном телефоне)
   async function getHardwareFingerprint() {
-    const raw = [
-      screen.width + 'x' + screen.height,
-      screen.colorDepth,
-      Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-      navigator.language || '',
-      navigator.hardwareConcurrency || '',
-      navigator.maxTouchPoints || 0
-    ].join('|');
+    try {
+      const raw = [
+        screen.width + 'x' + screen.height,
+        screen.colorDepth,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        navigator.language || '',
+        navigator.hardwareConcurrency || '',
+        navigator.maxTouchPoints || 0
+      ].join('|');
 
-    const msgBuffer = new TextEncoder().encode(raw);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return 'fp_' + hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+      if (crypto && crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(raw);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return 'fp_' + hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+      }
+      return 'fp_' + btoa(unescape(encodeURIComponent(raw))).slice(0, 24);
+    } catch (_) {
+      return 'fp_fallback';
+    }
   }
 
-  // 3. Проверка на ботов и headless-браузеры
   function detectBot() {
     if (navigator.webdriver) return { isBot: true, reason: 'WebDriver / Автоматизация' };
-    if (!navigator.languages || navigator.languages.length === 0) return { isBot: true, reason: 'Headless-браузер' };
     if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium/i.test(navigator.userAgent)) {
       return { isBot: true, reason: 'Бот-агент' };
     }
     return { isBot: false, reason: null };
   }
 
-  // 4. Определение устройства, ОС и браузера на понятном русском языке
   function parseDeviceAndBrowser() {
     const ua = navigator.userAgent;
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
@@ -76,17 +95,23 @@
     else if (/Chrome\//i.test(ua)) browser = 'Chrome';
     else if (/Safari\//i.test(ua)) browser = 'Safari';
 
-    return {
-      device,
-      os_browser: `${os} / ${browser}`
-    };
+    return { device, os_browser: `${os} / ${browser}` };
   }
 
-  // 5. Получение IPv4 (строго цифры) + IPv6 + Гео/Провайдер
+  async function fetchWithTimeout(url, ms = 2500) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function getNetworkInfo() {
     if (cachedGeo) return cachedGeo;
-
-    // Проверяем кэш в sessionStorage, чтобы не дёргать API при каждом F5
     const saved = sessionStorage.getItem('sv_net_cache');
     if (saved) {
       try {
@@ -101,11 +126,10 @@
     let city = '';
     let isp = '';
 
-    // Параллельно запрашиваем чистый IPv4 и IPv6 + геоданные
     const [v4Res, v6Res, geoRes] = await Promise.allSettled([
-      fetch('https://api.ipify.org?format=json').then((r) => r.json()),
-      fetch('https://api64.ipify.org?format=json').then((r) => r.json()),
-      fetch('https://ipwho.is/').then((r) => r.json())
+      fetchWithTimeout('https://api.ipify.org?format=json'),
+      fetchWithTimeout('https://api64.ipify.org?format=json'),
+      fetchWithTimeout('https://ipwho.is/')
     ]);
 
     if (v4Res.status === 'fulfilled' && v4Res.value?.ip && !v4Res.value.ip.includes(':')) {
@@ -128,8 +152,12 @@
     return cachedGeo;
   }
 
-  // 6. Отправка события в Supabase RPC (track_visitor_event)
   async function sendEvent(action = '', addSeconds = 0) {
+    if (!SUPABASE_URL || SUPABASE_URL.includes('ВАШ_ПРОЕКТ')) {
+      console.error('[Analytics] Не заполнен SUPABASE_URL в tracker.js');
+      return { ok: false, error: 'Не заполнен SUPABASE_URL' };
+    }
+
     try {
       const [fingerprint, net] = await Promise.all([
         getHardwareFingerprint(),
@@ -141,84 +169,91 @@
       const payload = {
         p_device_id: getDeviceId(),
         p_fingerprint: fingerprint,
-        p_ipv4: net.ipv4,
-        p_ipv6: net.ipv6,
-        p_country: net.country,
-        p_city: net.city,
-        p_isp: net.isp,
+        p_ipv4: net.ipv4 || '',
+        p_ipv6: net.ipv6 || '',
+        p_country: net.country || 'Неизвестно',
+        p_city: net.city || '',
+        p_isp: net.isp || '',
         p_device: device,
         p_os_browser: os_browser,
-        p_action: action,
-        p_add_seconds: Math.round(addSeconds),
-        p_is_bot: bot.isBot,
+        p_action: action || '',
+        p_add_seconds: Math.round(addSeconds || 0),
+        p_is_bot: Boolean(bot.isBot),
         p_bot_reason: bot.reason
       };
 
-      await fetch(`${SUPABASE_URL}/rest/v1/rpc/track_visitor_event`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/track_visitor_event`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`
         },
-        body: JSON.stringify(payload),
-        keepalive: true
+        body: JSON.stringify(payload)
       });
+
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (_) { data = text; }
+
+      if (!res.ok) {
+        console.error('[Analytics] Ошибка Supabase RPC:', res.status, data);
+        return { ok: false, status: res.status, error: data };
+      }
+
+      if (data && typeof data.total_seconds === 'number') {
+        emitCounterUpdate(data.total_seconds);
+      }
+
+      window.dispatchEvent(new CustomEvent('sv:synced', { detail: { payload, response: data } }));
+      return { ok: true, data };
     } catch (err) {
-      console.warn('[Analytics] Ошибка отправки события:', err);
+      console.error('[Analytics] Ошибка сети при отправке в Supabase:', err);
+      return { ok: false, error: err.message };
     }
   }
 
-  // 7. Отслеживание реальной активности пользователя (анти-накрутка времени)
   ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evt) => {
-    window.addEventListener(
-      evt,
-      () => {
-        lastUserActivity = Date.now();
-      },
-      { passive: true }
-    );
+    window.addEventListener(evt, () => {
+      lastUserActivity = Date.now();
+    }, { passive: true });
   });
 
-  // 8. Первый вход на страницу (защита от спама при F5)
   function initPageVisit() {
+    emitCounterUpdate(totalActiveSeconds);
     const now = Date.now();
     const lastPageLog = Number(sessionStorage.getItem('sv_last_page_view') || 0);
 
-    // Если страницу обновили (F5) быстрее чем через 30 минут, не дублируем "Просмотр сайта"
     if (now - lastPageLog > SESSION_WINDOW_MS) {
       sessionStorage.setItem('sv_last_page_view', String(now));
       sendEvent('Просмотр сайта', 0);
     } else {
-      // Просто обновляем время последней активности без дубля действия
       sendEvent('', 0);
     }
   }
 
-  // 9. Честный таймер активного времени (работает только когда вкладка открыта и пользователь активен)
   setInterval(() => {
     const now = Date.now();
     const isTabVisible = document.visibilityState === 'visible';
     const isUserActive = now - lastUserActivity < IDLE_TIMEOUT_MS;
-
-    if (isTabVisible && isUserActive) {
-      const deltaSec = Math.round((now - lastHeartbeatSent) / 1000);
-      if (deltaSec >= 5 && deltaSec <= 30) {
-        sendEvent('', deltaSec);
-      }
-    }
+    const deltaSec = Math.round((now - lastHeartbeatSent) / 1000);
     lastHeartbeatSent = now;
+
+    if (isTabVisible && isUserActive && deltaSec >= 1 && deltaSec <= 30) {
+      totalActiveSeconds += deltaSec;
+      emitCounterUpdate(totalActiveSeconds);
+      sendEvent('', deltaSec);
+    }
   }, HEARTBEAT_INTERVAL_MS);
 
-  // 10. Публичный метод для логирования любых действий на сайте (клики, ввод текста и т.д.)
-  // Пример вызова на сайте: window.trackSiteAction('Текст: Криворожанин');
   window.trackSiteAction = function (actionText) {
     if (!actionText || !String(actionText).trim()) return;
     lastUserActivity = Date.now();
-    sendEvent(String(actionText).trim(), 0);
+    return sendEvent(String(actionText).trim(), 0);
   };
 
-  // Запуск при загрузке страницы
+  window.svForceSync = () => sendEvent('Ручная проверка', 1);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPageVisit);
   } else {
