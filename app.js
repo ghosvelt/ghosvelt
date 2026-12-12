@@ -503,30 +503,26 @@ document.addEventListener("click", event => {
 });
 
 
-/* GHOSVELT Analytics v2 — Hardware Device ID + Cloudflare Pages /api/analytics + Supabase RPC fallback */
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_HOSTNAME } from "./analytics-config.js";
+/* GHOSVELT Analytics & Anti-Fraud (Unified) */
+const SUPABASE_URL = "https://panqwplywroorsdzixpf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_vyj2hi6-lUMmN7t6cwStVA_yqDVIHaY";
+const SITE_HOSTNAME = "ghosvelt.pages.dev";
 
 const analyticsConsent = $("#analytics-consent");
 const visitorCounter = $("#visitor-counter");
 const visitorCount = $("#visitor-count");
 
 const CF_ANALYTICS_ENDPOINT = "/api/analytics";
-const SUPABASE_RPC_ENDPOINT = `${SUPABASE_URL}/rest/v1/rpc/record_visitor_v2`;
+const SUPABASE_TRACK_ENDPOINT = `${SUPABASE_URL}/rest/v1/rpc/track_visitor_event`;
 const SUPABASE_COUNT_ENDPOINT = `${SUPABASE_URL}/rest/v1/rpc/get_public_visitor_count_v2`;
 
-const ANALYTICS_ENABLED = Boolean(
-  typeof SUPABASE_URL === "string" &&
-  SUPABASE_URL.startsWith("https://") &&
-  SUPABASE_URL.includes(".supabase.co") &&
-  typeof SUPABASE_ANON_KEY === "string" &&
-  SUPABASE_ANON_KEY.startsWith("sb_publishable_")
-);
-
 let analyticsDeviceId = null;
+let analyticsFingerprint = null;
+let analyticsNetInfo = null;
 let analyticsStartedAt = 0;
-let analyticsLastSentAt = 0;
+let analyticsLastPingAt = 0;
+let analyticsLastUserActivity = Date.now();
 let analyticsHeartbeat = null;
-let analyticsIsNewVisit = false;
 let analyticsQueue = Promise.resolve();
 const recentAnalyticsActions = new Map();
 
@@ -536,9 +532,7 @@ function getWebGLRenderer() {
     const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
     if (!gl) return "no-webgl";
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    if (ext) {
-      return String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "unknown-gpu");
-    }
+    if (ext) return String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "unknown-gpu");
     return String(gl.getParameter(gl.RENDERER) || "generic-gpu");
   } catch {
     return "error-webgl";
@@ -551,7 +545,6 @@ async function sha256Hex(input) {
     const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
     return [...new Uint8Array(hashBuffer)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  // Fallback deterministic 64-char hex if WebCrypto is unavailable (e.g. non-HTTPS local preview)
   let h1 = 0x811c9dc5, h2 = 0x1b873593, h3 = 0x85ebca6b, h4 = 0xc2b2ae35;
   for (let i = 0; i < bytes.length; i++) {
     const c = bytes[i];
@@ -565,12 +558,20 @@ async function sha256Hex(input) {
     .join("");
 }
 
-/**
- * Computes a hardware-based SHA-256 device identifier that remains identical
- * across different browsers (Chrome, Safari, Telegram, Opera, Samsung Internet)
- * and network switches (Wi-Fi / Mobile Data) on the same physical device.
- */
-async function getHardwareDeviceId() {
+function getPersistentDeviceId() {
+  try {
+    let id = localStorage.getItem("ghosvelt-device-id");
+    if (!id) {
+      id = "dev_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+      localStorage.setItem("ghosvelt-device-id", id);
+    }
+    return id;
+  } catch {
+    return "dev_session";
+  }
+}
+
+async function getHardwareFingerprint() {
   const w = Math.min(screen.width || 0, screen.height || 0);
   const h = Math.max(screen.width || 0, screen.height || 0);
   const dpr = Number(window.devicePixelRatio || 1).toFixed(2);
@@ -582,17 +583,21 @@ async function getHardwareDeviceId() {
   const gpu = getWebGLRenderer();
 
   const rawSignature = [
-    `gpu:${gpu}`,
-    `res:${w}x${h}`,
-    `dpr:${dpr}`,
-    `cpu:${cores}`,
-    `ram:${memory}`,
-    `touch:${touch}`,
-    `tz:${tz}`,
-    `plat:${platform}`
+    `gpu:${gpu}`, `res:${w}x${h}`, `dpr:${dpr}`,
+    `cpu:${cores}`, `ram:${memory}`, `touch:${touch}`,
+    `tz:${tz}`, `plat:${platform}`
   ].join("|");
 
-  return await sha256Hex(rawSignature);
+  const fullHash = await sha256Hex(rawSignature);
+  return "fp_" + fullHash.slice(0, 32);
+}
+
+function detectBotSignals() {
+  if (navigator.webdriver) return { isBot: true, reason: "WebDriver / Автоматизация" };
+  if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium/i.test(navigator.userAgent)) {
+    return { isBot: true, reason: "Бот-агент" };
+  }
+  return { isBot: false, reason: null };
 }
 
 function getDeviceInfo() {
@@ -602,8 +607,7 @@ function getDeviceInfo() {
   const device = isTablet ? "Планшет" : (isMobile ? "Телефон" : "Компьютер");
 
   let os = "Неизвестная ОС";
-  if (/Windows NT 10|Windows NT 11/.test(ua)) os = "Windows";
-  else if (/Windows/.test(ua)) os = "Windows";
+  if (/Windows/.test(ua)) os = "Windows";
   else if (/Android/.test(ua)) os = "Android";
   else if (/iPhone|iPad|iPod/.test(ua)) os = "iOS";
   else if (/Mac OS X/.test(ua)) os = "macOS";
@@ -619,16 +623,58 @@ function getDeviceInfo() {
   else if (/CriOS|Chrome\//.test(ua) && !/Edg\/|OPR\/|YaBrowser|SamsungBrowser/.test(ua)) browser = "Chrome";
   else if (/Safari\//.test(ua) && !/Chrome\/|CriOS/.test(ua)) browser = "Safari";
 
-  return {
-    device,
-    os_browser: `${os} / ${browser}`
-  };
+  return { device, os_browser: `${os} / ${browser}` };
+}
+
+async function fetchJsonWithTimeout(url, ms = 2500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveNetworkInfo() {
+  if (analyticsNetInfo) return analyticsNetInfo;
+  try {
+    const cached = sessionStorage.getItem("ghosvelt-net-cache");
+    if (cached) {
+      analyticsNetInfo = JSON.parse(cached);
+      return analyticsNetInfo;
+    }
+  } catch {}
+
+  let ipv4 = "", ipv6 = "", country = "", city = "", isp = "";
+  const [v4Res, v6Res, geoRes] = await Promise.allSettled([
+    fetchJsonWithTimeout("https://api.ipify.org?format=json"),
+    fetchJsonWithTimeout("https://api64.ipify.org?format=json"),
+    fetchJsonWithTimeout("https://ipwho.is/")
+  ]);
+
+  if (v4Res.status === "fulfilled" && v4Res.value?.ip && !v4Res.value.ip.includes(":")) ipv4 = v4Res.value.ip;
+  if (v6Res.status === "fulfilled" && v6Res.value?.ip && v6Res.value.ip.includes(":")) ipv6 = v6Res.value.ip;
+  if (geoRes.status === "fulfilled" && geoRes.value?.success !== false) {
+    const g = geoRes.value;
+    if (!ipv4 && g.ip && !g.ip.includes(":")) ipv4 = g.ip;
+    if (!ipv6 && g.ip && g.ip.includes(":")) ipv6 = g.ip;
+    country = g.country || g.country_code || "";
+    city = g.city || "";
+    isp = g.connection?.isp || g.connection?.org || "";
+  }
+
+  analyticsNetInfo = { ipv4, ipv6, country, city, isp };
+  try { sessionStorage.setItem("ghosvelt-net-cache", JSON.stringify(analyticsNetInfo)); } catch {}
+  return analyticsNetInfo;
 }
 
 function formatVisitorCount(target) {
   if (!visitorCount) return;
   const start = Number(visitorCount.textContent?.replace(/\D/g, "")) || 0;
-  const duration = reducedMotion ? 0 : 850;
+  const duration = reducedMotion ? 0 : 750;
   const started = performance.now();
   function frame(now) {
     const progress = duration ? Math.min(1, (now - started) / duration) : 1;
@@ -640,7 +686,6 @@ function formatVisitorCount(target) {
 }
 
 async function loadVisitorCount() {
-  if (!ANALYTICS_ENABLED) return;
   try {
     const response = await fetch(SUPABASE_COUNT_ENDPOINT, {
       method: "POST",
@@ -660,33 +705,24 @@ async function loadVisitorCount() {
   }
 }
 
-async function postToCloudflareOrSupabase(bodyObj) {
-  // 1. Primary path: Cloudflare Pages Function (/api/analytics) to capture real CF-Connecting-IP & CF-IPCountry
+async function dispatchAnalyticsPayload(rpcPayload) {
   try {
     const cfRes = await fetch(CF_ANALYTICS_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(bodyObj),
+      body: JSON.stringify(rpcPayload),
       keepalive: true
     });
-    if (cfRes.ok) return;
-    console.warn(`[GHOSVELT analytics] /api/analytics вернул ${cfRes.status}, переключаюсь на прямой RPC`);
-  } catch (err) {
-    console.warn("[GHOSVELT analytics] /api/analytics недоступен, переключаюсь на прямой RPC");
-  }
+    if (cfRes.ok) {
+      const data = await cfRes.json().catch(() => null);
+      if (data && typeof data.total_visitors === "number") {
+        formatVisitorCount(data.total_visitors);
+      }
+      return data;
+    }
+  } catch {}
 
-  // 2. Fallback path: Direct Supabase RPC call if /api/analytics is unavailable
-  const rpcPayload = {
-    p_device_id: bodyObj.device_id,
-    p_ip_address: "Не определён",
-    p_country: "—",
-    p_device: bodyObj.device,
-    p_os_browser: bodyObj.os_browser,
-    p_elapsed_seconds: bodyObj.elapsed_seconds,
-    p_action_text: bodyObj.action_text,
-    p_is_new_visit: bodyObj.is_new_visit
-  };
-  const sbRes = await fetch(SUPABASE_RPC_ENDPOINT, {
+  const sbRes = await fetch(SUPABASE_TRACK_ENDPOINT, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -699,22 +735,37 @@ async function postToCloudflareOrSupabase(bodyObj) {
   if (!sbRes.ok) {
     throw new Error(`Supabase RPC ${sbRes.status}: ${await sbRes.text()}`);
   }
+  const sbData = await sbRes.json().catch(() => null);
+  if (sbData && typeof sbData.total_visitors === "number") {
+    formatVisitorCount(sbData.total_visitors);
+  }
+  return sbData;
 }
 
-async function sendAnalytics(actionText = null, elapsedSeconds = 0, isNewVisit = false) {
-  if (!ANALYTICS_ENABLED || !analyticsDeviceId) return;
+async function sendAnalytics(actionText = "", addSeconds = 0) {
+  if (!analyticsDeviceId) return;
   const info = getDeviceInfo();
-  const bodyObj = {
-    device_id: analyticsDeviceId,
-    device: info.device,
-    os_browser: info.os_browser,
-    elapsed_seconds: Math.max(0, Math.min(60, Math.floor(elapsedSeconds))),
-    action_text: actionText ? String(actionText).slice(0, 160) : null,
-    is_new_visit: Boolean(isNewVisit)
+  const net = await resolveNetworkInfo();
+  const bot = detectBotSignals();
+
+  const rpcPayload = {
+    p_device_id: analyticsDeviceId,
+    p_fingerprint: analyticsFingerprint || analyticsDeviceId,
+    p_ipv4: net.ipv4 || "",
+    p_ipv6: net.ipv6 || "",
+    p_country: net.country || "Неизвестно",
+    p_city: net.city || "",
+    p_isp: net.isp || "",
+    p_device: info.device,
+    p_os_browser: info.os_browser,
+    p_action: actionText ? String(actionText).slice(0, 160) : "",
+    p_add_seconds: Math.max(0, Math.min(30, Math.floor(addSeconds))),
+    p_is_bot: Boolean(bot.isBot),
+    p_bot_reason: bot.reason
   };
 
   analyticsQueue = analyticsQueue
-    .then(() => postToCloudflareOrSupabase(bodyObj))
+    .then(() => dispatchAnalyticsPayload(rpcPayload))
     .catch(error => console.warn("[GHOSVELT analytics] Ошибка отправки:", error));
   return analyticsQueue;
 }
@@ -725,56 +776,55 @@ function recordAction(type, title = "") {
   const now = Date.now();
   if (now - (recentAnalyticsActions.get(formatted) || 0) < 4000) return;
   recentAnalyticsActions.set(formatted, now);
-  sendAnalytics(formatted, 0, false);
+  analyticsLastUserActivity = now;
+  sendAnalytics(formatted, 0);
 }
 
 function startAnalyticsSession() {
+  if (analyticsStartedAt) return;
   analyticsStartedAt = Date.now();
-  analyticsLastSentAt = Date.now();
+  analyticsLastPingAt = Date.now();
+  analyticsLastUserActivity = Date.now();
 
-  // Count 1 visit per browser tab session
-  const sessionFlagKey = "ghosvelt-visit-counted-v2";
-  let isNewVisit = false;
-  try {
-    if (!sessionStorage.getItem(sessionFlagKey)) {
-      sessionStorage.setItem(sessionFlagKey, "1");
-      isNewVisit = true;
-    }
-  } catch {
-    isNewVisit = !analyticsIsNewVisit;
+  const sessionWindowMs = 30 * 60 * 1000;
+  let lastViewTs = 0;
+  try { lastViewTs = Number(sessionStorage.getItem("ghosvelt-last-view-ts") || 0); } catch {}
+
+  if (Date.now() - lastViewTs > sessionWindowMs) {
+    try { sessionStorage.setItem("ghosvelt-last-view-ts", String(Date.now())); } catch {}
+    sendAnalytics("Просмотр сайта", 0).then(() => loadVisitorCount());
+  } else {
+    sendAnalytics("", 0).then(() => loadVisitorCount());
   }
-  analyticsIsNewVisit = true;
-
-  sendAnalytics("Просмотр сайта", 0, isNewVisit).then(() => loadVisitorCount());
 
   clearInterval(analyticsHeartbeat);
   analyticsHeartbeat = setInterval(() => {
-    if (document.visibilityState !== "visible") return;
     const now = Date.now();
-    const elapsed = Math.floor((now - analyticsLastSentAt) / 1000);
-    if (elapsed > 0) {
-      analyticsLastSentAt = now;
-      sendAnalytics(null, Math.min(elapsed, 30), false);
+    const isVisible = document.visibilityState === "visible";
+    const isActive = (now - analyticsLastUserActivity) < 60000;
+    const elapsed = Math.floor((now - analyticsLastPingAt) / 1000);
+    analyticsLastPingAt = now;
+
+    if (isVisible && isActive && elapsed >= 2) {
+      sendAnalytics("", Math.min(elapsed, 30));
     }
-  }, 15000);
+  }, 10000);
 }
 
 function flushAnalytics() {
   if (!analyticsStartedAt || !analyticsDeviceId) return;
-  const elapsed = Math.max(0, Math.min(30, Math.floor((Date.now() - analyticsLastSentAt) / 1000)));
-  analyticsLastSentAt = Date.now();
-  if (elapsed > 0) {
-    sendAnalytics(null, elapsed, false);
+  const elapsed = Math.max(0, Math.min(30, Math.floor((Date.now() - analyticsLastPingAt) / 1000)));
+  analyticsLastPingAt = Date.now();
+  if (elapsed >= 2) {
+    sendAnalytics("", elapsed);
   }
 }
 
 async function initializeAnalytics() {
-  if (!ANALYTICS_ENABLED) {
-    console.warn("[GHOSVELT analytics] Проверьте SUPABASE_URL и SUPABASE_ANON_KEY в analytics-config.js");
-    return;
-  }
+  ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"].forEach(evt => {
+    window.addEventListener(evt, () => { analyticsLastUserActivity = Date.now(); }, { passive: true });
+  });
 
-  // Always load & show public visitor count in Hero regardless of consent state
   await loadVisitorCount();
 
   const consentKey = "ghosvelt-analytics-consent-v2";
@@ -783,7 +833,8 @@ async function initializeAnalytics() {
 
   const begin = async () => {
     if (analyticsConsent) analyticsConsent.hidden = true;
-    analyticsDeviceId = await getHardwareDeviceId();
+    analyticsDeviceId = getPersistentDeviceId();
+    analyticsFingerprint = await getHardwareFingerprint();
     startAnalyticsSession();
   };
 
@@ -802,11 +853,8 @@ async function initializeAnalytics() {
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      flushAnalytics();
-    } else if (analyticsStartedAt) {
-      analyticsLastSentAt = Date.now();
-    }
+    if (document.visibilityState === "hidden") flushAnalytics();
+    else if (analyticsStartedAt) analyticsLastPingAt = Date.now();
   });
 
   window.addEventListener("pagehide", flushAnalytics);
@@ -822,6 +870,6 @@ function initializeApp() {
   initializeGarland();
   initializeMobileMenu();
   initializeAnalytics();
-  console.info(`[GHOSVELT] Website initialized. Tracks: ${TRACKS_DATA.length}`);
+  console.info(`[GHOSVELT] Website initialized (${SITE_HOSTNAME}). Tracks: ${TRACKS_DATA.length}`);
 }
 initializeApp();
