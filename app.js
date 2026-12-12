@@ -512,9 +512,12 @@ const analyticsConsent = $("#analytics-consent");
 const visitorCounter = $("#visitor-counter");
 const visitorCount = $("#visitor-count");
 const ANALYTICS_ENDPOINT = `${SUPABASE_URL}/rest/v1/rpc/record_site_analytics`;
-const ANALYTICS_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY &&
-  !SUPABASE_ANON_KEY.includes("PASTE_YOUR_") &&
-  location.hostname === SITE_HOSTNAME);
+const ANALYTICS_ENABLED = Boolean(
+  SUPABASE_URL === "https://panqwplywroorsdzixpf.supabase.co" &&
+  typeof SUPABASE_ANON_KEY === "string" &&
+  SUPABASE_ANON_KEY.startsWith("sb_publishable_") &&
+  location.hostname === SITE_HOSTNAME
+);
 
 let analyticsDeviceId = null;
 let analyticsSessionId = null;
@@ -531,53 +534,75 @@ function randomId() {
 }
 async function getPersistentDeviceId() {
   const key = "ghosvelt-device-id-v1";
+  let id = null;
+
+  // localStorage is the primary persistent identity store.
   try {
-    let id = localStorage.getItem(key);
-    if (!id) {
-      // FingerprintJS is loaded only after explicit consent. A stable local ID
-      // is retained as a fallback and as a backup if fingerprinting is blocked.
-      try {
-        const FingerprintJS = await import("https://openfpcdn.io/fingerprintjs/v4");
-        const agent = await FingerprintJS.load();
-        const result = await agent.get();
-        id = `fpjs_${result.visitorId}`;
-      } catch {
-        id = randomId();
-      }
-      localStorage.setItem(key, id);
+    id = localStorage.getItem(key);
+  } catch (error) {
+    console.warn("[GHOSVELT analytics] localStorage недоступен", error);
+  }
+
+  if (!id) {
+    // FingerprintJS is attempted only after explicit visitor consent.
+    try {
+      const FingerprintJS = await import("https://openfpcdn.io/fingerprintjs/v4");
+      const agent = await FingerprintJS.load();
+      const result = await agent.get();
+      id = `fpjs_${result.visitorId}`;
+    } catch (error) {
+      console.warn("[GHOSVELT analytics] FingerprintJS недоступен, использую локальный ID", error);
+      id = randomId();
     }
-    // IndexedDB is a backup copy, not a second identity.
+
+    try {
+      localStorage.setItem(key, id);
+    } catch (error) {
+      console.warn("[GHOSVELT analytics] Не удалось сохранить ID в localStorage", error);
+    }
+  }
+
+  // IndexedDB is a backup copy. Failure here must never stop analytics.
+  try {
     if ("indexedDB" in window) {
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open("ghosvelt-analytics", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("identity");
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains("identity")) {
+            request.result.createObjectStore("identity");
+          }
+        };
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error("IndexedDB blocked"));
       });
-      const backup = await new Promise((resolve, reject) => {
+
+      await new Promise((resolve, reject) => {
         const tx = db.transaction("identity", "readwrite");
-        const store = tx.objectStore("identity");
-        const get = store.get(key);
-        get.onsuccess = () => {
-          const saved = get.result;
-          if (saved && saved !== id) {
-            // localStorage remains canonical; restore it to the backup store.
-          }
-          store.put(id, key);
-        };
-        tx.oncomplete = () => resolve(true);
+        tx.objectStore("identity").put(id, key);
+        tx.oncomplete = resolve;
         tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
       });
       db.close();
     }
-    return id;
-  } catch {
-    // If storage is blocked, this tab can still be counted, but cross-visit
-    // uniqueness cannot be guaranteed.
-    return sessionStorage.getItem(key) || (() => {
-      const id = randomId(); sessionStorage.setItem(key, id); return id;
-    })();
+  } catch (error) {
+    console.warn("[GHOSVELT analytics] IndexedDB недоступна, продолжаю без резервной копии", error);
   }
+
+  // Last-resort tab ID if browser storage is completely blocked.
+  if (!id) {
+    try {
+      id = sessionStorage.getItem(key);
+      if (!id) {
+        id = randomId();
+        sessionStorage.setItem(key, id);
+      }
+    } catch {
+      id = randomId();
+    }
+  }
+  return id;
 }
 function getDeviceInfo() {
   const ua = navigator.userAgent || "";
@@ -680,7 +705,7 @@ function flushAnalytics() {
 }
 async function initializeAnalytics() {
   if (!ANALYTICS_ENABLED) {
-    console.info("[GHOSVELT analytics] Проверьте публичный ключ Supabase и домен в analytics-config.js");
+    console.error("[GHOSVELT analytics] Аналитика не запущена. Проверьте SUPABASE_URL, SITE_HOSTNAME и публичный sb_publishable_ ключ в analytics-config.js. Секретный sb_secret_ ключ использовать нельзя.");
     return;
   }
   const consentKey = "ghosvelt-analytics-consent-v1";
