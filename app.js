@@ -39,11 +39,13 @@ function initializeSiteConfig() {
 function createTrackCard(track) {
   const title = escapeHTML(track.title), tag = escapeHTML(track.tag);
   const cover = escapeHTML(track.cover), meta = escapeHTML(track.meta);
-  return `<article class="track-card" data-track-tag="${tag}">
+  const isNew = Boolean(track.isNew);
+  return `<article class="track-card${isNew ? " is-new" : ""}" data-track-tag="${tag}">
     <div class="track-cover-wrap">
       <img class="track-cover" src="${cover}" alt="Обложка трека ${title}" loading="lazy" decoding="async">
       <div class="cover-fallback" aria-hidden="true">G</div>
       <span class="track-type">${track.releaseType === "album" ? "ALBUM" : "SINGLE"}</span>
+      ${isNew ? `<span class="track-new-badge" aria-label="Новый релиз"><span class="track-new-dot" aria-hidden="true"></span>NEW</span>` : ""}
       <button class="track-play-overlay" type="button" data-action="play" data-tag="${tag}" aria-label="Воспроизвести ${title}">▶</button>
     </div>
     <div class="track-info">
@@ -805,8 +807,8 @@ initializeApp();
 // --- Мульти-объявления в бегущей строке (сейчас 2, легко расширить до 7+) ---
 (() => {
   const MARQUEE_ANNOUNCEMENTS = [
-    "↱ Всех с наступающими новогодними праздниками • ⭐️ • HAPPY NEW YEAR • 2027 • ⭐️ •",
-    "↱ Все треки и альбомы уже доступны в разделе «THE DISCOGRAPHY» • ✅️ • Слушай новинки и читай тексты • 👑 •"
+    "✨ Всех с наступающими новогодними праздниками • NEW YEAR EDITION • NEON 2026",
+    "🔥 Все треки и альбомы уже доступны в дискографии — слушай и читай тексты"
     // Добавляйте следующие объявления сюда (до 7 и более):
     // "🎧 Новый сингл уже на всех музыкальных площадках",
     // "⚡ Подписывайся на Telegram и TikTok GHOSVELT — бэкстейдж и релизы первым",
@@ -814,7 +816,7 @@ initializeApp();
     // "❄️ Включай снег и гирлянду в шапке сайта для праздничного вайба",
     // "🖤 Независимый звук и честная лирика без компромиссов"
   ];
-  const MARQUEE_SEPARATOR = "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀";
+  const MARQUEE_SEPARATOR = "⚡";
 
   const trackEl = document.getElementById("marquee-track");
   if (!trackEl || !Array.isArray(MARQUEE_ANNOUNCEMENTS) || MARQUEE_ANNOUNCEMENTS.length === 0) return;
